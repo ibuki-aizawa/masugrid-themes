@@ -4,7 +4,7 @@ Markdown の仕様書を Excel 方眼紙に変換する [Masugrid](https://githu
 
 - **見て選ぶ:** https://ibuki-aizawa.github.io/masugrid-themes/
 - **変換のページで使う:** https://ibuki-aizawa.github.io/masugrid/ の「テーマ」から、ここにあるテーマを選べます。
-- **コマンドで使う:** `theme.yaml` をダウンロードし、`--theme` で指定します。
+- **コマンドで使う:** `theme.yaml` をダウンロードし、`--theme` で指定します。Masugrid 0.1.0 以上が要ります。
 
 ## 中身
 
@@ -22,7 +22,23 @@ Markdown の仕様書を Excel 方眼紙に変換する [Masugrid](https://githu
 - Excel の雛形（`excelTemplate`）は使えない
 - `mermaid.variables` に書けるのは、色、数、フォントの名前だけ
 
-テーマの投稿は、まだ受け付けていません。
+## 投稿する
+
+[投稿のページ](https://ibuki-aizawa.github.io/masugrid-themes/submit.html)で YAML を選ぶと、見た目を確かめてから、埋まった投稿フォームを GitHub で開けます。GitHub アカウントが要ります。
+
+1. フォームの確認の3つにチェックを入れて送ると、自動で検査します。直す所があれば、投稿への返事で知らせます。投稿を直すと、もう一度検査します。
+2. 検査を通ると、見本の画像が付いた掲載の依頼（pull request）が自動でできます。
+3. 管理者が目で確かめて承認すると、数分で一覧と変換のページに出ます。取りやめるときは、投稿を閉じてください。
+
+- テーマは [CC0 1.0](themes/LICENSE) で公開します。自分で作ったものだけを送ってください。
+- **送った内容は、載る前から誰でも見られます。** 会社の名前、お客様の名前、個人情報を入れないでください。
+- 載っているテーマの問題は、一覧の「問題を報告」から知らせてください。
+
+### 投稿の仕組み
+
+`.github/workflows/submission.yml` が、投稿を2つに分けて扱います。投稿は知らない人が書いたものなので、変換して画像にする所には書き込みの権限を渡さず、書き込む所では投稿を文字として運ぶだけにしています。どちらも、投稿の文字をシェルには渡しません。
+
+リポジトリの Settings > Actions > General で「Allow GitHub Actions to create and approve pull requests」を有効にしておきます。
 
 ## 手元で組み立てる
 

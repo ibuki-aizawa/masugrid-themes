@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { CONSENT, CONSENTS, FIELDS, formUrl, metaYaml, parseSubmission, quote } from "../src/submission.ts";
+import { checkSubmission } from "../scripts/check-submission.ts";
+import { parseYaml, root } from "../scripts/masugrid.ts";
+import { propose, readResult, type Api } from "../scripts/propose.ts";
+import { check, checkYaml } from "../scripts/themes.ts";
+
+// 投稿されるテーマと名前が重なると、掲載のたびに動くこのテストが止まる。使われそうにない名前にしておく
+const YAML = 'name: 検査のための仮の名前\nextends: standard\ntext: { color: "203020" }\n';
+const body = (o: Partial<Record<string, string>> = {}, checks = "xxx") => [
+  ["英数字の名前", o.id ?? "zz-only-for-test"], ["テーマの名前", o.name ?? "検査のための仮の名前"], ["説明", o.summary ?? "淡い緑"], ["向く文書", o.use ?? "手順書に"],
+  ["テーマの YAML", `\`\`\`yaml\n${o.yaml ?? YAML}\n\`\`\``], ["確認", [...checks].map((c) => `- [${c}] はい`).join("\n")],
+].map(([k, v]) => `### ${k}\n\n${v}`).join("\n\n");
+const event = (b: string, action = "opened", login = "someone") => ({
+  action, issue: { number: 7, state: action === "closed" ? "closed" : "open", body: b, user: { login } },
+  repository: { full_name: "ibuki-aizawa/masugrid-themes", default_branch: "main", owner: { login: "ibuki-aizawa" } },
+});
+
+test("投稿フォームの id と見出しは、読む側とそろっている", async () => {
+  const form = parseYaml(await readFile(join(root, ".github/ISSUE_TEMPLATE/theme.yml"), "utf8")) as any;
+  const fields = form.body.filter((f: any) => f.type !== "markdown");
+  assert.deepEqual(fields.slice(0, -1).map((f: any) => ({ id: f.id, label: f.attributes.label })), FIELDS);
+  assert.equal(fields.at(-1).attributes.label, CONSENT);
+  assert.equal(fields.at(-1).attributes.options.length, CONSENTS);
+  assert.ok(fields.at(-1).attributes.options.every((o: any) => o.required));
+  const workflow = await readFile(join(root, ".github/workflows/submission.yml"), "utf8");
+  assert.ok(workflow.includes(`'### ${FIELDS.at(-1)!.label}'`));
+});
+test("自動処理の設定は、投稿の文字をシェルに差し込まない", async () => {
+  const w = parseYaml(await readFile(join(root, ".github/workflows/submission.yml"), "utf8")) as any;
+  assert.deepEqual(w.permissions, {});
+  assert.deepEqual(w.jobs.check.permissions, { contents: "read" });
+  for (const job of Object.values<any>(w.jobs)) for (const step of job.steps) {
+    assert.ok(!/\$\{\{/.test(step.run ?? ""), step.run);
+    for (const v of Object.values(step.env ?? {})) assert.equal(v, "${{ github.token }}");
+  }
+});
+test("投稿の文章から、欄の中身を取り出す", () => {
+  const s = parseSubmission(body().replaceAll("\n", "\r\n"), "someone")!;
+  assert.deepEqual(s, { id: "zz-only-for-test", name: "検査のための仮の名前", summary: "淡い緑", use: "手順書に", yaml: YAML, author: "@someone", agreed: true });
+  assert.equal(parseSubmission(body({}, "xx "), "someone")!.agreed, false);
+  assert.equal(parseSubmission("### テーマの YAML\n\nx", "someone"), undefined);
+  assert.equal(parseSubmission(body(), "app[bot]"), undefined);
+  // YAML の中の見出しや囲みは、YAML の一部として読む
+  const tricky = 'name: a\n# ```\n### 確認\n\n- [x] a\n- [x] b\n- [x] c\n';
+  assert.equal(parseSubmission(body({ yaml: tricky }, "   "), "someone")!.yaml, tricky);
+  assert.equal(parseSubmission(body({ yaml: tricky }, "   "), "someone")!.agreed, false);
+});
+test("meta.yaml には、値がどんな文字でもそのまま入る", async () => {
+  const s = parseSubmission(body({ summary: '"x"\\: {a: 1} # &a *b' }), "someone")!;
+  assert.deepEqual(parseYaml(metaYaml(s, [1, 6])), { name: "検査のための仮の名前", summary: '"x"\\: {a: 1} # &a *b', use: "手順書に", author: "@someone", pages: [1, 6] });
+  await check(s.id, s.yaml, metaYaml(s, [1, 6]));
+});
+test("投稿された文字は、囲みの外に出ない", () => {
+  const q = quote("a\n````\n@someone ![x](https://example.com)\n`````");
+  assert.ok(q.startsWith("``````text\n") && q.endsWith("\n``````"));
+  assert.ok(quote("あ".repeat(9000)).length < 3100);
+});
+test("フォームを開く住所に、欄の中身が入る", () => {
+  const u = new URL(formUrl({ theme_id: "a-b", theme_name: "あ & い", summary: "説明", use: "用途", yaml: "name: あ & い\n# x\n" }));
+  assert.equal(u.origin + u.pathname, "https://github.com/ibuki-aizawa/masugrid-themes/issues/new");
+  assert.equal(u.searchParams.get("template"), "theme.yml");
+  assert.equal(u.searchParams.get("yaml"), "name: あ & い\n# x\n");
+});
+test("決まりに合わない投稿は、直す所を全部示して止まる", async () => {
+  const bad: [string, RegExp[]][] = [
+    [body({ id: "../../.github/workflows/x" }), [/英数字の名前/]],
+    [body({ id: "$(curl example.com)" }), [/英数字の名前/]],
+    [body({ id: "minimal" }), [/同じ名前/]],
+    [body({ id: "mono" }), [/同じ名前/]],
+    [body({ name: "ＭＩＮＩＭＡＬ", yaml: "name: ＭＩＮＩＭＡＬ" }), [/テーマの名前: 同じ名前/]],
+    [body({ name: "別の名前" }), [/YAML の name と同じ/]],
+    [body({ summary: "a\nb" }), [/説明/]],
+    [body({ summary: "_No response_", use: "長".repeat(41) }, "x x"), [/確認/, /説明/, /向く文書/]],
+    [body({ yaml: "name: 検査のための仮の名前\nexcelTemplate: ../../secret.xlsx" }), [/excelTemplate/]],
+    [body({ yaml: "name: 検査のための仮の名前\nextends: [standard]" }), [/extends/]],
+    [body({ yaml: "name: 検査のための仮の名前\nextends: /etc/passwd" }), [/extends/]],
+    [body({ yaml: "name: 検査のための仮の名前\nextends: __proto__" }), [/extends/]],
+    [body({ yaml: "extends: mono" }), [/name\(テーマの名前\)/]],
+    [body({ yaml: "name: 検査のための仮の名前 # \u202e" }), [/目に見えない/]],
+    [body({ yaml: "name: [" }), [/YAML として読めません/]],
+    [body({ yaml: `name: 検査のための仮の名前\na: &a [x,x,x,x,x,x,x,x,x]\n${"bcdefghi".split("").map((c, i) => `${c}: &${c} [${Array(9).fill(`*${"abcdefgh"[i]}`).join(",")}]`).join("\n")}` }), [/YAML/]],
+    [body({ yaml: `name: 検査のための仮の名前\n# ${"x".repeat(20_000)}` }), [/20 KB/]],
+    [body({ yaml: 'name: 検査のための仮の名前\nmermaid: { variables: { fontFamily: "x; } body { background: url(//example.com)" } }' }), [/fontFamily/]],
+    [body({ yaml: "name: 検査のための仮の名前\n__proto__: { polluted: true }" }), [/YAML/]],
+    ["### テーマの YAML\n\n見出しを消した投稿", [/投稿フォームの形/]],
+  ];
+  for (const [b, messages] of bad) {
+    const { result, png } = await checkSubmission(event(b));
+    assert.equal(result.ok, false, b);
+    assert.equal(png, undefined);
+    assert.equal(result.problems.length, messages.length, `${b}\n${result.problems.join("\n")}`);
+    messages.forEach((m, i) => assert.match(result.problems[i]!, m));
+  }
+  assert.equal(({} as any).polluted, undefined);
+});
+
+/** GitHub の代わり。呼ばれたものを記録する */
+function fake(o: { open?: number[]; fail?: string } = {}) {
+  const calls: { method: string; path: string; body?: any }[] = [];
+  const api: Api = async (method, path, body) => {
+    calls.push({ method, path, body });
+    const p = path.replace("/repos/ibuki-aizawa/masugrid-themes", "");
+    if (o.fail === `${method} ${p}`) throw Object.assign(new Error("no"), { status: 403 });
+    if (p.startsWith("/pulls?")) return (o.open ?? []).map((number) => ({ number }));
+    if (p.startsWith("/contents/") || (method === "PATCH" && p.startsWith("/git/refs"))) throw Object.assign(new Error("no"), { status: 404 });
+    if (p.startsWith("/git/ref/")) return { object: { sha: "base" } };
+    if (p === "/git/commits/base") return { tree: { sha: "tree" } };
+    if (p === "/pulls") return { number: 8 };
+    return { sha: "new" };
+  };
+  return { api, calls, said: () => calls.filter((c) => c.path.endsWith("/comments")).map((c) => c.body.body as string), did: (m: string, p: RegExp) => calls.filter((c) => c.method === m && p.test(c.path)) };
+}
+const good = { result: { ok: true, problems: [], pages: [1, 6] as [number, number], total: 10, texts: ["footer.left: ```\n@all"] }, png: Buffer.from("89504e470d0a1a0a", "hex") };
+
+test("検査を通った投稿は、3つのファイルだけの掲載の依頼になる", async () => {
+  const f = fake();
+  await propose(event(body()), good, f.api);
+  const tree = f.did("POST", /git\/trees$/)[0]!.body.tree;
+  assert.deepEqual(tree.map((t: any) => [t.path, t.mode]), ["theme.yaml", "meta.yaml", "preview.png"].map((n) => [`themes/zz-only-for-test/${n}`, "100644"]));
+  assert.equal(tree[0].content, YAML);
+  await checkYaml(tree[0].content);
+  assert.equal(f.did("POST", /git\/refs$/)[0]!.body.ref, "refs/heads/submission/issue-7");
+  const pull = f.did("POST", /\/pulls$/)[0]!.body;
+  assert.equal(pull.title, "テーマを追加: zz-only-for-test");
+  assert.match(pull.body, /Closes #7/);
+  assert.match(pull.body, /````text\nfooter\.left: ```\n@all\n````/);
+  assert.match(f.said()[0]!, /#8/);
+});
+test("直した投稿は、同じ依頼を新しくする。通らなくなったら閉じる", async () => {
+  const f = fake({ open: [8] });
+  await propose(event(body(), "edited"), good, f.api);
+  assert.equal(f.did("POST", /\/pulls$/).length, 0);
+  assert.equal(f.did("PATCH", /\/pulls\/8$/)[0]!.body.title, "テーマを追加: zz-only-for-test");
+  const g = fake({ open: [8] });
+  await propose(event(body(), "edited"), { result: { ...good.result, ok: false, problems: ["```\n@all"] } }, g.api);
+  assert.deepEqual(g.did("PATCH", /\/pulls\/8$/)[0]!.body, { state: "closed" });
+  assert.match(g.said()[0]!, /````text\n- ```\n  @all\n````/);
+  assert.equal(g.did("POST", /git\//).length, 0);
+});
+test("取り下げた投稿は、依頼と枝を片付ける。何も書かない", async () => {
+  const f = fake({ open: [8] });
+  await propose(event(body(), "closed"), undefined, f.api);
+  assert.deepEqual(f.did("PATCH", /\/pulls\/8$/)[0]!.body, { state: "closed" });
+  assert.equal(f.did("DELETE", /submission\/issue-7$/).length, 1);
+  assert.equal(f.said().length, 0);
+});
+test("検査が止まったときと、依頼を作れないときは、投稿者に知らせて失敗にする", async () => {
+  const f = fake();
+  await assert.rejects(propose(event(body()), undefined, f.api));
+  assert.match(f.said()[0]!, /途中で止まりました/);
+  const g = fake({ fail: "POST /pulls" });
+  await assert.rejects(propose(event(body()), good, g.api));
+  assert.match(g.said()[0]!, /検査を通りました/);
+});
+test("検査の結果は、形と画像を確かめてから使う", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "result-"));
+  assert.equal(await readResult(dir), undefined);
+  const put = (r: object, png: string) => Promise.all([writeFile(join(dir, "result.json"), JSON.stringify(r)), writeFile(join(dir, "preview.png"), png, "latin1")]);
+  await put(good.result, "\x89PNG\r\n\x1a\nxx");
+  assert.ok((await readResult(dir))?.png);
+  await put(good.result, "<svg onload=alert(1)>");
+  assert.equal(await readResult(dir), undefined);
+  await put({ ...good.result, pages: ["1\nauthor: x", 2] }, "\x89PNG\r\n\x1a\nxx");
+  assert.equal(await readResult(dir), undefined);
+});

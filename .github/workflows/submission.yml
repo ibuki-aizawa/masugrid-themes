@@ -1,0 +1,73 @@
+# 投稿フォームから届いたテーマを検査し、通ったものを、掲載の依頼(pull request)にする。載せるかどうかは、人が決める。
+# 投稿は知らない人が書いたもの。次の2つを守る。
+#   - 投稿の文字を、この設定やシェルに差し込まない。スクリプトが GITHUB_EVENT_PATH のファイルから読む
+#   - 投稿を変換して画像にする所(check)には、書き込みの権限を渡さない
+# リポジトリの Settings > Actions > General で「Allow GitHub Actions to create and approve pull requests」を有効にすると動く。
+name: テーマの投稿
+on:
+  issues:
+    types: [opened, edited, reopened, closed]
+permissions: {}
+concurrency:
+  group: submission-${{ github.event.issue.number }}
+  cancel-in-progress: true
+jobs:
+  check:
+    if: github.event.issue.state == 'open' && contains(github.event.issue.body, '### テーマの YAML')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: ibuki-aizawa/masugrid
+          path: masugrid
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: LibreOffice とフォントを入れる
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libreoffice-calc poppler-utils fonts-ipafont-gothic
+      # Ubuntu 24.04 では、この制限があると Chrome が自分の囲い(sandbox)を作れない
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm ci
+        working-directory: masugrid
+      - run: node scripts/check-submission.ts result
+      - uses: actions/upload-artifact@v7
+        with:
+          name: result
+          path: result
+          retention-days: 7
+  propose:
+    needs: check
+    if: ${{ !cancelled() && contains(github.event.issue.body, '### テーマの YAML') && (github.event.action == 'closed' || github.event.issue.state == 'open') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        if: github.event.action != 'closed'
+        continue-on-error: true
+        with:
+          name: result
+          path: result
+      - run: node scripts/propose.ts result
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

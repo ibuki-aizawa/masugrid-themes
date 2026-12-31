@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 変換の道具(Masugrid)のこと
+    url: https://github.com/ibuki-aizawa/masugrid/issues
+    about: 変換の結果や、変換のページの不具合と要望はこちらへ

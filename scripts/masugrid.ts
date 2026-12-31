@@ -11,6 +11,7 @@ if (!found) throw new Error("Masugrid が見つかりません。README の「�
 export const masugrid = resolve(found);
 
 export const from = async (path: string) => import(pathToFileURL(join(masugrid, path)).href);
-const need = createRequire(join(masugrid, "package.json"));
+export const need = createRequire(join(masugrid, "package.json"));
 export const { parse: parseYaml } = await import(pathToFileURL(need.resolve("yaml")).href) as { parse: (text: string, options?: object) => unknown };
 export const puppeteer = async () => (await import(pathToFileURL(need.resolve("puppeteer")).href)).default;
+export const isMain = (url: string) => process.argv[1] === fileURLToPath(url);
