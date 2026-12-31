@@ -1,0 +1,42 @@
+# テーマを検査し、ギャラリーのページを GitHub Pages に公開する。
+# リポジトリの Settings > Pages で、Source を「GitHub Actions」にすると動く。
+name: GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: ibuki-aizawa/masugrid
+          path: masugrid
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: masugrid/package-lock.json
+      - run: npm ci
+        working-directory: masugrid
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: "true"
+      - run: npm test
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

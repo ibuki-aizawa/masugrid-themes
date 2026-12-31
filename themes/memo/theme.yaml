@@ -1,0 +1,37 @@
+# 表紙、改訂履歴、目次を省き、1枚のシートに続けて書く
+name: 社内メモ
+extends: standard
+
+page:
+  cell: 18
+  margins: { left: 0.5, right: 0.5, top: 0.6, bottom: 0.6 }
+sheets:
+  cover: false
+  revisions: false
+  toc: false
+  splitByChapter: false
+text:
+  size: 9
+headings:
+  h1: { size: 12, color: 7A3E00, lineColor: C55A11 }
+  h2: { size: 10.5, color: 7A3E00, line: null, rows: 1 }
+  h3: { size: 10 }
+  h4: { size: 9.5 }
+  h5: { size: 9.5 }
+  h6: { size: 9.5 }
+table:
+  headFill: FBE9DA
+  line: hair
+  lineColor: 7F7F7F
+quote:
+  fill: FDF6F0
+  barColor: E0A070
+mermaid:
+  theme: base
+  variables:
+    primaryColor: "#FBE9DA"
+    primaryBorderColor: "#C55A11"
+    primaryTextColor: "#1A1A1A"
+    lineColor: "#7F5A3C"
+    secondaryColor: "#FDF6F0"
+    tertiaryColor: "#FFFFFF"

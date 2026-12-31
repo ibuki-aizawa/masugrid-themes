@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Masugrid のテーマ</title>
+<meta name="description" content="Markdown の仕様書を Excel 方眼紙に変換する Masugrid で使える、無料のテーマ集です。見本を見て選び、変換のページですぐに試せます。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' fill='%23fff' stroke='%2316324a' stroke-width='2'/%3E%3Cpath d='M16 1v30M1 16h30' stroke='%2316324a' stroke-width='2'/%3E%3Crect x='17' y='17' width='13' height='13' fill='%23d03a2b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="../masugrid/" aria-label="Masugrid の変換のページ"><b>M</b><b>a</b><b>s</b><b>u</b><b>g</b><b>r</b><b>i</b><b>d</b></a>
+    <nav class="top-nav" aria-label="ページ内とリポジトリ">
+      <a href="../masugrid/">変換する</a>
+      <a href="#use">使い方</a>
+      <a href="https://github.com/ibuki-aizawa/masugrid-themes">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1><span>Excel 方眼紙の</span><span>テーマを選ぶ</span></h1>
+      <p class="lead">同じ原稿を、<!-- count --> 種類の見た目で変換した見本です。気に入ったものは、変換のページですぐに試せます。</p>
+    </div>
+  </section>
+
+  <section class="wrap themes" aria-label="テーマの一覧">
+<!-- themes -->
+  </section>
+
+  <section class="wrap band" id="use">
+    <h2>使い方</h2>
+    <table class="spec">
+      <tr><th scope="row">ブラウザーで</th><td>「このテーマで試す」を押すと、<a href="../masugrid/">変換のページ</a>がそのテーマで開き、見本を変換します。続けて自分の原稿も変換できます。</td></tr>
+      <tr><th scope="row">コマンドで</th><td>YAML をダウンロードし、<code>--theme obi.yaml</code> のように指定します。</td></tr>
+      <tr><th scope="row">自分用に直す</th><td>YAML を開いて色や文字の大きさを書き換え、変換のページの「ファイルを開く」から読み込みます。書ける項目は<a href="https://github.com/ibuki-aizawa/masugrid#テーマ">説明</a>にあります。</td></tr>
+    </table>
+    <p class="after">テーマは <a href="themes/LICENSE.txt">CC0 1.0</a> で配っています。仕事でも、断りも作者の表示もなしに、自由に使って直せます。</p>
+    <p>見本の画像は LibreOffice で印刷した形です。フォントは似た別のものに置き換わっているため、Excel では文字の形が少し違います。</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><p>変換の道具は、オープンソースの <a href="https://github.com/ibuki-aizawa/masugrid">Masugrid</a> です。</p></div>
+</footer>
+</body>
+</html>

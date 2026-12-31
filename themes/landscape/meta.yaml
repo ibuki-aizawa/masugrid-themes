@@ -1,0 +1,5 @@
+name: 横長の一覧
+summary: A4 横に72マス。列の多い表が折り返しにくい
+use: 機能一覧、画面一覧、テーブル定義書に
+author: Masugrid
+pages: [5, 6]
