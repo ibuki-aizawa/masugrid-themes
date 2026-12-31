@@ -22,7 +22,7 @@ const card = async (t: Entry) => {
   const { page, text, headings: { h1, h2 }, table, sheets } = t.theme;
   const size = await pngSize(join(root, "themes", t.id, "preview.png"));
   const wide = page.orientation === "landscape";
-  const colors = [...new Set([h1.fill ?? h1.color, h2.fill ?? h2.color, table.headFill, h1.lineColor].filter(Boolean))].slice(0, 4);
+  const colors = [...new Set([h1.fill ?? h1.color, h1.barColor, h2.fill ?? h2.color, table.headFill, table.stripe, h1.line && h1.lineColor].filter(Boolean))].slice(0, 4);
   return `
     <article class="theme" id="${t.id}">
       <a class="sheet-pair${wide ? " is-wide" : ""}" href="themes/${t.id}/preview.png" aria-label="${esc(t.name)}の見本を大きく見る"><img src="themes/${t.id}/preview.png" width="${size.width}" height="${size.height}" alt="${esc(t.name)}で見本を変換した例。${sheets.cover && t.pages[0] === 1 ? "表紙と本文" : "本文の2ページ"}" loading="lazy"></a>

@@ -43,7 +43,7 @@ export async function check(id: string, yaml: string, metaText: string): Promise
 
 export async function readThemes(): Promise<Entry[]> {
   const dirs = (await readdir(join(root, "themes"), { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
-  const order = ["obi", "mincho", "landscape", "memo", "large"];
+  const order = ["corporate-blue", "minimal", "modern", "formal"];
   const at = (id: string) => (order.indexOf(id) + 1) || order.length + 1;
   dirs.sort((a, b) => at(a) - at(b) || a.localeCompare(b));
   return Promise.all(dirs.map(async (id) => {

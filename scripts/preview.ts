@@ -12,10 +12,10 @@ const run = promisify(execFile);
 const { convertFile } = await from("src/node.ts");
 const only = process.argv.slice(2);
 const noSandbox = process.getuid?.() === 0;
-// 日本の Windows のフォントがない環境でも、字幅の近い等幅の IPA ゴシックで見本を作る。明朝の代わりがなければ、build.ts がその旨を書く
+// 日本の Windows のフォントがない環境でも、字幅の近い IPA ゴシックで見本を作る。明朝の代わりがなければ、build.ts がその旨を書く
 const fonts = join(await mkdtemp(join(tmpdir(), "preview-fonts-")), "fonts.conf");
 await writeFile(fonts, `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include>/etc/fonts/fonts.conf</include>${
-  [["ＭＳ ゴシック", "IPAGothic"], ["BIZ UDゴシック", "IPAGothic"], ["ＭＳ 明朝", "IPAGothic"]].map(([name, use]) => `<match><test name="family"><string>${name}</string></test><edit name="family" mode="assign" binding="same"><string>${use}</string></edit></match>`).join("")}</fontconfig>`);
+  [["ＭＳ ゴシック", "IPAGothic"], ["BIZ UDゴシック", "IPAGothic"], ["ＭＳ 明朝", "IPAGothic"], ["BIZ UDPゴシック", "IPAPGothic"]].map(([name, use]) => `<match><test name="family"><string>${name}</string></test><edit name="family" mode="assign" binding="same"><string>${use}</string></edit></match>`).join("")}</fontconfig>`);
 process.env.FONTCONFIG_FILE = fonts;
 const sample = await readFile(join(masugrid, "examples/spec.md"), "utf8");
 const browser = await (await puppeteer()).launch({ args: noSandbox ? ["--no-sandbox"] : [] });

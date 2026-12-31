@@ -1,0 +1,47 @@
+# 紺の帯を軸にした、企業の設計書の標準。表紙、章見出し、表の見出しを同じ紺でそろえる
+name: Corporate Blue
+extends: standard
+
+page: { gridlines: false }
+text: { font: BIZ UDPゴシック, color: 1F2933 }
+headings:
+  h1: { size: 15, color: FFFFFF, fill: 14376B, line: null, indent: 1 }
+  h2: { size: 12, color: 14376B, fill: E6EDF7, line: null, barColor: 14376B, indent: 1 }
+  h3: { size: 11, color: 14376B, line: thin, lineColor: A9BCD8 }
+  h4: { color: 14376B }
+titles: { size: 16, color: 14376B, align: left, line: medium, lineColor: 14376B }
+table:
+  headFill: 14376B
+  headColor: FFFFFF
+  lineColor: A9B8CC
+  stripe: F4F7FB
+  headRows: 2
+  indent: 1
+code: { fill: F4F7FB, lineColor: C9D5E5, inlineColor: 14376B }
+quote: { fill: F4F7FB, bar: thick, barColor: 2F6FC1 }
+link: { color: 1F5FB0 }
+cover:
+  layout: band
+  titleSize: 28
+  subtitleSize: 16
+  titleColor: FFFFFF
+  subtitleColor: D6E4F7
+  lineColor: 14376B
+  fill: 14376B
+  accent: 2F6FC1
+mermaid:
+  theme: base
+  variables:
+    edgeLabelBackground: "#FFFFFF"
+    gridColor: "#C9D5E5"
+    todayLineColor: "#2F6FC1"
+    doneTaskBkgColor: "#D5DCE6"
+    doneTaskBorderColor: "#8794A8"
+    primaryColor: "#E6EDF7"
+    primaryBorderColor: "#14376B"
+    primaryTextColor: "#1F2933"
+    lineColor: "#14376B"
+    secondaryColor: "#F4F7FB"
+    tertiaryColor: "#FFFFFF"
+    noteBkgColor: "#FFF6DB"
+    noteBorderColor: "#D9B44A"

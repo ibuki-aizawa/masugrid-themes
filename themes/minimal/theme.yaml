@@ -1,0 +1,46 @@
+# 白と黒だけ。塗りも縦の線も使わず、余白と文字の大きさ、細い線で区切る
+name: Minimal
+extends: mono
+
+page: { gridlines: false }
+text: { font: BIZ UDPゴシック, color: 1A1A1A }
+headings:
+  h1: { size: 18, color: 000000, fill: null, line: thin, lineColor: 000000 }
+  h2: { size: 13, color: 000000, fill: null, line: null }
+  h3: { size: 11, color: 000000, fill: null, line: null }
+titles: { size: 18, color: 000000, align: left, line: thin, lineColor: 000000 }
+table:
+  headFill: null
+  headColor: 000000
+  line: thin
+  lineColor: 9A9A9A
+  sides: false
+  headRows: 2
+  headAlign: column
+code: { fill: F6F6F6, line: null, inlineColor: 000000 }
+quote: { fill: null, bar: medium, barColor: 000000 }
+link: { color: 000000 }
+cover:
+  layout: plain
+  titleSize: 32
+  subtitleSize: 14
+  titleColor: 000000
+  subtitleColor: 595959
+  line: thick
+  lineColor: 000000
+mermaid:
+  theme: base
+  variables:
+    edgeLabelBackground: "#FFFFFF"
+    gridColor: "#D9D9D9"
+    todayLineColor: "#1A1A1A"
+    doneTaskBkgColor: "#E3E3E3"
+    doneTaskBorderColor: "#8C8C8C"
+    primaryColor: "#FFFFFF"
+    primaryBorderColor: "#1A1A1A"
+    primaryTextColor: "#1A1A1A"
+    lineColor: "#1A1A1A"
+    secondaryColor: "#F2F2F2"
+    tertiaryColor: "#FFFFFF"
+    noteBkgColor: "#F2F2F2"
+    noteBorderColor: "#9A9A9A"

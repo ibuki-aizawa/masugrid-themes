@@ -1,0 +1,39 @@
+# 二重線の外枠と明朝体。承認欄と押印欄は、原稿に書かなくても表紙に付く
+name: Formal
+extends: mono
+
+page: { gridlines: false }
+text: { font: ＭＳ 明朝, size: 10.5, color: 000000 }
+headings:
+  h1: { size: 16, color: 000000, fill: null, line: double, lineColor: 000000 }
+  h2: { size: 13, color: 000000, fill: null, line: thin, lineColor: 000000 }
+  h3: { size: 11, color: 000000, fill: null, line: null }
+titles: { size: 18, color: 000000, align: center, line: double, lineColor: 000000 }
+table: { headFill: EDEDED, headColor: 000000, lineColor: 000000, headRows: 2, indent: 1 }
+code: { fill: null, line: thin, lineColor: 7F7F7F, inlineColor: 000000 }
+quote: { fill: null, bar: double, barColor: 000000 }
+link: { color: 000000 }
+cover:
+  layout: formal
+  titleSize: 28
+  subtitleSize: 18
+  line: double
+  lineColor: 000000
+  # 見出しを変えるときは、ここか、原稿の approval に書く
+  approval: [承認, 審査, 作成]
+mermaid:
+  theme: base
+  variables:
+    edgeLabelBackground: "#FFFFFF"
+    gridColor: "#BFBFBF"
+    todayLineColor: "#000000"
+    doneTaskBkgColor: "#E3E3E3"
+    doneTaskBorderColor: "#7F7F7F"
+    primaryColor: "#FFFFFF"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    secondaryColor: "#EDEDED"
+    tertiaryColor: "#FFFFFF"
+    noteBkgColor: "#EDEDED"
+    noteBorderColor: "#000000"

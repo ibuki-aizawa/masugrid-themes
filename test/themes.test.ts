@@ -6,7 +6,7 @@ const meta = "name: 見本\nsummary: 説明\nuse: 用途\nauthor: 作者\npages:
 
 test("載せるテーマは、どれも決まりに合う", async () => {
   const themes = await readThemes();
-  assert.ok(themes.length >= 5);
+  assert.ok(themes.length >= 4);
   assert.equal(new Set(themes.map((t) => t.name)).size, themes.length);
 });
 test("決まりに合うテーマは通る", async () => {

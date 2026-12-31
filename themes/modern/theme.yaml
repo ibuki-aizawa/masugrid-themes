@@ -1,0 +1,50 @@
+# 藍と青緑の2色。左端の柱と縦線を目印にして、表は横の線だけにする
+name: Modern
+extends: standard
+
+page: { gridlines: false }
+text: { font: BIZ UDPゴシック, color: 27303F }
+headings:
+  h1: { size: 18, color: 3730A3, fill: null, line: null, barColor: 14B8A6, indent: 1 }
+  h2: { size: 13, color: 3730A3, fill: null, line: thin, lineColor: C7CBEA }
+  h3: { size: 11, color: 0F766E, line: null }
+  h4: { color: 0F766E }
+titles: { size: 18, color: 3730A3, align: left, line: medium, lineColor: 14B8A6 }
+table:
+  headFill: E9EAFB
+  headColor: 3730A3
+  line: thin
+  lineColor: C7CBEA
+  sides: false
+  headRows: 2
+  headAlign: column
+  indent: 1
+  stripe: F8F8FE
+code: { fill: F3F4F8, line: null, inlineColor: 0F766E }
+quote: { fill: ECFBF8, bar: thick, barColor: 14B8A6 }
+link: { color: 4F46E5 }
+cover:
+  layout: side
+  titleSize: 32
+  subtitleSize: 16
+  titleColor: 312E81
+  subtitleColor: 0F766E
+  lineColor: 0F766E
+  fill: 3730A3
+  accent: 14B8A6
+mermaid:
+  theme: base
+  variables:
+    edgeLabelBackground: "#FFFFFF"
+    gridColor: "#DFE2EC"
+    todayLineColor: "#14B8A6"
+    doneTaskBkgColor: "#DDE1EA"
+    doneTaskBorderColor: "#9AA3B5"
+    primaryColor: "#E9EAFB"
+    primaryBorderColor: "#4F46E5"
+    primaryTextColor: "#27303F"
+    lineColor: "#5B6478"
+    secondaryColor: "#D5F5EF"
+    tertiaryColor: "#FFFFFF"
+    noteBkgColor: "#D5F5EF"
+    noteBorderColor: "#14B8A6"
