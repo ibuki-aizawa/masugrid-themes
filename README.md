@@ -4,7 +4,7 @@ Markdown の仕様書を Excel 方眼紙に変換する [Masugrid](https://githu
 
 - **見て選ぶ:** https://ibuki-aizawa.github.io/masugrid-themes/
 - **変換のページで使う:** https://ibuki-aizawa.github.io/masugrid/ の「テーマ」から、ここにあるテーマを選べます。
-- **コマンドで使う:** `theme.yaml` をダウンロードし、`--theme` で指定します。Masugrid 0.1.0 以上が要ります。
+- **コマンドで使う:** `theme.yaml` をダウンロードし、`--theme` で指定します。Masugrid 0.1.1 以上が要ります。
 
 ## 中身
 
