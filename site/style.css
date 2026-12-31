@@ -1,5 +1,7 @@
 /* 変換のページ(masugrid の web/style.css)と同じ紙、罫線、文字の大きさ */
 :root {
+  /* only は、端末が暗い設定のときに明るい画面を選んでも、ブラウザーに暗く変えさせないため */
+  color-scheme: light only;
   --m: 20px;
   --paper: #ffffff; --desk: #e6edf2; --rule: #cfe0ec; --ink: #16324a; --line: #16324a; --head: #ddebf7; --muted: #4f6272; --seal: #d03a2b; --seal-text: #b3281b;
   --ink-hover: #24507a; --focus: #1f6fb2; --mat: #c3ced7; --code: #f4f7fa; --hold: #6f8090;
@@ -93,7 +95,7 @@ summary { padding-block: 6px; cursor: pointer; }
 .stage { height: 560px; overflow: auto; }
 .stage > .hint { padding: var(--m); }
 /* Excel の見た目なので、暗い画面でも白い紙のまま見せる。色の指定がない文字は、Excel と同じ黒 */
-.sheet { position: relative; transform-origin: 0 0; color: #000; background: #fff; color-scheme: light; overflow: hidden; }
+.sheet { position: relative; transform-origin: 0 0; color: #000; background: #fff; color-scheme: light only; overflow: hidden; }
 .sheet-grid { background-image: linear-gradient(#e3e3e3 1px, transparent 1px), linear-gradient(90deg, #e3e3e3 1px, transparent 1px); }
 .cell { position: absolute; display: flex; overflow: visible; }
 .cell-text { flex: 1; min-width: 0; padding-inline: 2px; line-height: 1.25; overflow-wrap: anywhere; line-break: auto; }
