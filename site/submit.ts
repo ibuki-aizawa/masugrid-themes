@@ -29,6 +29,13 @@ function say(el: HTMLElement, text: string, isError = false): void {
 
 let themeName = "", yamlProblem = "YAML を選んでください", idTyped = false, turn = 0;
 
+/** もう使われている名前なら、後ろに番号を付けて空いているものにする */
+function freeId(id: string): string {
+  let out = id;
+  for (let n = 2; taken.some((t) => t.id === out); n++) out = `${id.slice(0, 36)}-${n}`;
+  return out;
+}
+
 function clearPreview(): void {
   tabs.hidden = true;
   stage.replaceChildren(guide);
@@ -94,7 +101,7 @@ async function update(): Promise<void> {
     yamlProblem = "";
     themeName = theme.name;
     const id = theme.name.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^[^a-z]+|-+$/g, "").slice(0, 40);
-    if (!idTyped) inputs.theme_id.value = idProblem(id) ? "" : id;
+    if (!idTyped) inputs.theme_id.value = idProblem(id) ? "" : freeId(id);
     say(yamlMessage, "この YAML は使えます。見本の見た目を確かめてください。図は、変換のページでこの YAML を開くと見られます。");
     showSheets(xlsx);
   } catch (e) {
