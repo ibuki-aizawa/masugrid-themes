@@ -84,6 +84,7 @@ summary { padding-block: 6px; cursor: pointer; }
 .open-row .hint { flex: 1 1 12em; }
 .code-input { flex: 1; min-height: 300px; width: 100%; resize: vertical; border: 0; padding: 14px; font: 13px/1.7 var(--mono); color: inherit; background: none; tab-size: 2; }
 .code-input:focus-visible, .stage:focus-visible { outline-offset: -3px; }
+.from-studio { padding: 10px 14px; border-bottom: 1px solid var(--rule); }
 .message { padding: 10px 14px; font-size: 14px; white-space: pre-line; border-bottom: 1px solid var(--rule); }
 .message:empty { display: none; }
 .message.is-error { color: var(--seal-text); font-weight: 700; border: 0; border-left: 5px solid var(--seal); }

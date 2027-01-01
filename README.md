@@ -26,6 +26,8 @@ Markdown の仕様書を Excel 方眼紙に変換する [Masugrid](https://githu
 
 [投稿のページ](https://ibuki-aizawa.github.io/masugrid-themes/submit.html)で YAML を選ぶと、見た目を確かめてから、埋まった投稿フォームを GitHub で開けます。GitHub アカウントが要ります。
 
+YAML を書かずに作るときは、[Masugrid Studio](https://ibuki-aizawa.github.io/masugrid-studio/) を使います。「書き出す」の画面から、作ったテーマを持って投稿のページへ進めます。
+
 1. フォームの確認の3つにチェックを入れて送ると、自動で検査します。直す所があれば、投稿への返事で知らせます。投稿を直すと、もう一度検査します。
 2. 検査を通ると、見本の画像が付いた掲載の依頼（pull request）が自動でできます。
 3. 管理者が目で確かめて承認すると、数分で一覧とプレイグラウンドに出ます。取りやめるときは、投稿を閉じてください。

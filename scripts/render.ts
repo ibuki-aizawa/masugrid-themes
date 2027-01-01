@@ -4,6 +4,7 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { aboutSample, fillRevisions } from "../src/sample.ts";
 import { from, masugrid, puppeteer } from "./masugrid.ts";
 
 const run = (command: string, args: string[]) => promisify(execFile)(command, args, { timeout: 180_000, killSignal: "SIGKILL" });
@@ -24,7 +25,7 @@ export async function withRenderer<T>(use: (render: Render) => Promise<T>): Prom
   await writeFile(fonts, `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include>/etc/fonts/fonts.conf</include>${
     [["ＭＳ ゴシック", "IPAGothic"], ["BIZ UDゴシック", "IPAGothic"], ["ＭＳ 明朝", "IPAGothic"], ["BIZ UDPゴシック", "IPAPGothic"]].map(([name, use]) => `<match><test name="family"><string>${name}</string></test><edit name="family" mode="assign" binding="same"><string>${use}</string></edit></match>`).join("")}</fontconfig>`);
   process.env.FONTCONFIG_FILE = fonts;
-  const sample = await readFile(join(masugrid, "examples/spec.md"), "utf8");
+  const sample = fillRevisions(await readFile(join(masugrid, "examples/spec.md"), "utf8"));
   const browser = await (await puppeteer()).launch({ args: noSandbox ? ["--no-sandbox"] : [] });
   try {
     return await use(async (yaml, theme, wanted) => {
@@ -32,7 +33,7 @@ export async function withRenderer<T>(use: (render: Render) => Promise<T>): Prom
       const file = join(dir, "theme.yaml"), warnings: string[] = [];
       await writeFile(file, yaml);
       await writeFile(join(dir, "a.xlsx"), await convertFile(sample, {
-        baseDir: join(masugrid, "examples"), theme: file, browser: { noSandbox }, onWarning: (m: string) => warnings.push(m),
+        baseDir: join(masugrid, "examples"), theme: file, browser: { noSandbox }, onWarning: (m: string) => { if (!aboutSample(m)) warnings.push(m); },
       }));
       if (warnings.length) throw new SampleError(`見本を変換すると、注意が出ます。\n${warnings.join("\n")}`);
       await run("soffice", ["--headless", `-env:UserInstallation=file://${dir}/lo`, "--convert-to", "pdf", "--outdir", dir, join(dir, "a.xlsx")]);

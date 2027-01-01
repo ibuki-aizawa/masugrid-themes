@@ -4,6 +4,7 @@ import { builtinThemes, convert, resolveTheme } from "masugrid/src/index.ts";
 import { drawSheet, readSheets } from "masugrid/web/preview.ts";
 import { parse as parseYaml } from "yaml";
 import { createYamlCheck, idProblem, textProblem } from "../src/check.ts";
+import { aboutSample } from "../src/sample.ts";
 import { formUrl } from "../src/submission.ts";
 
 declare const SAMPLE: string;
@@ -86,7 +87,7 @@ async function update(): Promise<void> {
     if (taken.some((t) => fold(t.name) === fold(theme.name))) throw new Error(`「${theme.name}」という名前のテーマは、もうあります。YAML の name を変えてください`);
     const warnings: string[] = [];
     const xlsx = await convert(SAMPLE, {
-      theme: "theme.yaml", loadFile: async () => new TextEncoder().encode(text), renderDiagrams: async () => [], onWarning: (m) => warnings.push(m),
+      theme: "theme.yaml", loadFile: async () => new TextEncoder().encode(text), renderDiagrams: async () => [], onWarning: (m) => { if (!aboutSample(m)) warnings.push(m); },
     });
     if (mine !== turn) return;
     if (warnings.length) throw new Error(warnings.join("\n"));
@@ -161,5 +162,12 @@ $<HTMLFormElement>("form").onsubmit = async (e) => {
   }
   window.open(url, "_blank", "noopener");
 };
-if (yaml.value) void update(); // 戻るボタンで開き直したとき
+/** Masugrid Studio から、住所の # の後ろに付けて渡されたテーマ。サーバーには送られない。受け取ったら住所から消す */
+const handed = /^#theme=(.+)$/.exec(location.hash)?.[1];
+if (handed) {
+  history.replaceState(null, "", location.pathname + location.search);
+  try { yaml.value = decodeURIComponent(handed); }
+  catch { say(yamlMessage, "テーマを受け取れませんでした。Masugrid Studio で、もう一度「投稿のページへ進む」を押してください。", true); }
+}
+if (yaml.value) void update(); // 受け取ったとき、戻るボタンで開き直したとき
 send.disabled = false;
