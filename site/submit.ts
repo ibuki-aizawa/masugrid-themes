@@ -174,7 +174,7 @@ const handed = /^#theme=(.+)$/.exec(location.hash)?.[1];
 if (handed) {
   history.replaceState(null, "", location.pathname + location.search);
   try { yaml.value = decodeURIComponent(handed); }
-  catch { say(yamlMessage, "テーマを受け取れませんでした。Masugrid Studio で、もう一度「投稿のページへ進む」を押してください。", true); }
+  catch { say(yamlMessage, "テーマを受け取れませんでした。Masugrid Studio で、もう一度「投稿ページへ進む」を押してください。", true); }
 }
 if (yaml.value) void update(); // 受け取ったとき、戻るボタンで開き直したとき
 send.disabled = false;
