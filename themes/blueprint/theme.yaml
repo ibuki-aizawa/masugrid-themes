@@ -1,0 +1,30 @@
+# 青焼きの設計図。線は青だけで引き、塗りはほとんど使わない
+name: Blueprint
+extends: standard
+excelTemplate: template.xlsx
+
+page: { orientation: landscape, columns: 60, gridlines: false }
+text: { font: BIZ UDゴシック, color: 1E2F45 }
+headings:
+  h1: { size: 16, color: 1F5FA8, fill: null, line: medium, lineColor: 1F5FA8 }
+  h2: { size: 13, color: 1F5FA8, fill: null, line: hair, lineColor: 1F5FA8 }
+  h3: { size: 11, color: 1F5FA8, line: null }
+  h4: { color: 1F5FA8 }
+titles: { size: 16, color: 1F5FA8, align: left, line: medium, lineColor: 1F5FA8 }
+table: { headFill: E6EFF9, headColor: 174A86, line: thin, lineColor: 1F5FA8, headAlign: column }
+code: { fill: null, line: hair, lineColor: 1F5FA8, inlineColor: 1F5FA8 }
+quote: { fill: null, bar: double, barColor: 1F5FA8 }
+link: { color: 1F5FA8 }
+mermaid:
+  theme: base
+  variables:
+    background: "#FFFFFF"
+    primaryColor: "#FFFFFF"
+    primaryBorderColor: "#1F5FA8"
+    primaryTextColor: "#174A86"
+    lineColor: "#1F5FA8"
+    secondaryColor: "#E6EFF9"
+    tertiaryColor: "#F4F8FD"
+    edgeLabelBackground: "#FFFFFF"
+    noteBkgColor: "#E6EFF9"
+    noteBorderColor: "#1F5FA8"

@@ -1,0 +1,29 @@
+# 路線図。黄の線を表紙から本文まで通し、ほかは黒と白だけにする
+name: Route
+extends: standard
+excelTemplate: template.xlsx
+
+page: { gridlines: false }
+text: { font: BIZ UDPゴシック, color: 262626 }
+headings:
+  h1: { size: 20, color: 1F1F1F, fill: null, line: null }
+  h2: { size: 14, color: 1F1F1F, fill: null, line: null, barColor: F5B301, indent: 1 }
+  h3: { size: 11, color: 1F1F1F, line: null }
+titles: { size: 20, color: 1F1F1F, align: left, line: null }
+table: { headFill: 1F1F1F, headColor: FFFFFF, line: thin, lineColor: C9C9C9, sides: false, headAlign: column, indent: 1 }
+code: { fill: F5F5F3, line: null, inlineColor: 1F1F1F }
+quote: { fill: FFF6DC, bar: thick, barColor: F5B301 }
+link: { color: 7A5600 }
+mermaid:
+  theme: base
+  variables:
+    primaryColor: "#FFFFFF"
+    primaryBorderColor: "#1F1F1F"
+    primaryTextColor: "#1F1F1F"
+    lineColor: "#DB9B00"
+    secondaryColor: "#FFF6DC"
+    tertiaryColor: "#FFFFFF"
+    edgeLabelBackground: "#FFFFFF"
+    noteBkgColor: "#FFF6DC"
+    noteBorderColor: "#F5B301"
+    arrowheadColor: "#1F1F1F"

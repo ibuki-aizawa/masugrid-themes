@@ -1,0 +1,29 @@
+# 連続帳票。文字は等幅のＭＳ ゴシック、表は緑の縞で行を追う
+name: Line Printer
+extends: standard
+excelTemplate: template.xlsx
+
+page: { orientation: landscape, columns: 60, gridlines: false }
+text: { font: ＭＳ ゴシック, color: 26352B }
+headings:
+  h1: { size: 16, color: 2F7D4F, fill: null, line: double, lineColor: 2F7D4F }
+  h2: { size: 13, color: 2F7D4F, fill: null, line: dotted, lineColor: 2F7D4F }
+  h3: { size: 11, color: 2F7D4F, line: null }
+  h4: { color: 2F7D4F }
+titles: { size: 16, color: 2F7D4F, align: left, line: double, lineColor: 2F7D4F }
+table: { headFill: null, headColor: 2F7D4F, line: dotted, lineColor: 7FB08F, sides: false, stripe: E3F1E4, headAlign: column, indent: 1 }
+code: { fill: F3F9F3, line: dotted, lineColor: 7FB08F, inlineColor: 2F7D4F }
+quote: { fill: null, bar: double, barColor: 2F7D4F }
+link: { color: 2F7D4F }
+mermaid:
+  theme: base
+  variables:
+    primaryColor: "#E3F1E4"
+    primaryBorderColor: "#2F7D4F"
+    primaryTextColor: "#26352B"
+    lineColor: "#2F7D4F"
+    secondaryColor: "#FFFFFF"
+    tertiaryColor: "#F3F9F3"
+    edgeLabelBackground: "#FFFFFF"
+    noteBkgColor: "#FFFFFF"
+    noteBorderColor: "#2F7D4F"

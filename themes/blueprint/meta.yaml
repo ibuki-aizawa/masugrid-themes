@@ -1,0 +1,5 @@
+name: Blueprint
+summary: 青焼きの設計図。表題欄と図面枠を持つ A4 横のテーマ
+use: システム構成やインフラの設計書、図の多い仕様書に
+author: Masugrid
+pages: [1, 5]

@@ -1,0 +1,5 @@
+name: Route
+summary: 路線図のように1本の線でたどる、黄と黒のテーマ
+use: 業務フローや画面遷移、手順を追う仕様書に
+author: Masugrid
+pages: [1, 5]

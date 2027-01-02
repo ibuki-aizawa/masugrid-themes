@@ -1,0 +1,5 @@
+name: Line Printer
+summary: 連続帳票の緑の縞と、マスを塗った大きな文字。A4 横
+use: バッチや帳票、データ定義、基幹システムの仕様書に
+author: Masugrid
+pages: [1, 6]

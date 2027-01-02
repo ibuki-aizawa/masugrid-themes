@@ -1,0 +1,28 @@
+# 和綴じの本。本文は明朝、目印だけに朱を使う
+name: Wahon
+extends: standard
+excelTemplate: template.xlsx
+
+page: { gridlines: false }
+text: { font: ＭＳ 明朝, color: 2A2422 }
+headings:
+  h1: { size: 18, color: 2A2422, fill: null, line: null, barColor: C8321E, indent: 1 }
+  h2: { size: 13, color: 2A2422, fill: null, line: thin, lineColor: 2A2422 }
+  h3: { size: 11, color: C8321E, line: null }
+titles: { size: 18, color: 2A2422, align: center, line: null }
+table: { headFill: F6EFE3, headColor: 2A2422, line: thin, lineColor: 8A7F78, sides: false, headAlign: column }
+code: { fill: FAF6EE, line: null, inlineColor: 5A2438 }
+quote: { fill: FAF6EE, bar: medium, barColor: C8321E }
+link: { color: 5A2438 }
+mermaid:
+  theme: base
+  variables:
+    primaryColor: "#FBF7EE"
+    primaryBorderColor: "#2A2422"
+    primaryTextColor: "#2A2422"
+    lineColor: "#2A2422"
+    secondaryColor: "#F6EFE3"
+    tertiaryColor: "#FFFFFF"
+    edgeLabelBackground: "#FFFFFF"
+    noteBkgColor: "#F6EFE3"
+    noteBorderColor: "#C8321E"
