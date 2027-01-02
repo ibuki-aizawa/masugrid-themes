@@ -34,7 +34,7 @@ jobs:
       - name: LibreOffice とフォントを入れる
         run: |
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends libreoffice-calc poppler-utils fonts-ipafont-gothic
+          sudo apt-get install --yes --no-install-recommends libreoffice-calc poppler-utils fonts-ipafont-gothic fonts-ipafont-mincho
       # Ubuntu 24.04 では、この制限があると Chrome が自分の囲い(sandbox)を作れない
       - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm ci

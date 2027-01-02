@@ -57,7 +57,7 @@ git clone https://github.com/ibuki-aizawa/masugrid-themes.git
 cd masugrid-themes
 npm test
 npm run build     # dist/ にページを作る
-npm run preview   # サンプル画像を作り直す。LibreOffice と pdftoppm も要る
+npm run preview   # サンプル画像を作り直す。LibreOffice、pdftoppm、IPA フォント（ゴシックと明朝）も要る
 ```
 
 ## ライセンス

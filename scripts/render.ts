@@ -21,10 +21,10 @@ export type Render = (yaml: string, theme: any, pages?: number[], template?: Pic
 export async function withRenderer<T>(use: (render: Render) => Promise<T>): Promise<T> {
   const { convertFile } = await from("src/node.ts");
   const work = await mkdtemp(join(tmpdir(), "preview-"));
-  // 日本の Windows のフォントがない環境でも、字幅の近い IPA ゴシックでサンプルを作る。明朝の代わりがなければ、build.ts がその旨を書く
+  // 日本の Windows のフォントがない環境でも、字幅の近い IPA のゴシックと明朝でサンプルを作る
   const fonts = join(work, "fonts.conf");
   await writeFile(fonts, `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include>/etc/fonts/fonts.conf</include>${
-    [["ＭＳ ゴシック", "IPAGothic"], ["BIZ UDゴシック", "IPAGothic"], ["ＭＳ 明朝", "IPAGothic"], ["BIZ UDPゴシック", "IPAPGothic"]].map(([name, use]) => `<match><test name="family"><string>${name}</string></test><edit name="family" mode="assign" binding="same"><string>${use}</string></edit></match>`).join("")}</fontconfig>`);
+    [["ＭＳ ゴシック", "IPAGothic"], ["BIZ UDゴシック", "IPAGothic"], ["ＭＳ 明朝", "IPAMincho"], ["BIZ UDPゴシック", "IPAPGothic"]].map(([name, use]) => `<match><test name="family"><string>${name}</string></test><edit name="family" mode="assign" binding="same"><string>${use}</string></edit></match>`).join("")}</fontconfig>`);
   process.env.FONTCONFIG_FILE = fonts;
   const sample = await readFile(join(masugrid, "examples/spec.md"), "utf8");
   const browser = await (await puppeteer()).launch({ args: noSandbox ? ["--no-sandbox"] : [] });

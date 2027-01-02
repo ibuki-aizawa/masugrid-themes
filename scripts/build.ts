@@ -30,7 +30,7 @@ const card = async (t: Entry) => {
   const { page, text, headings: { h1, h2 }, table, sheets } = t.theme;
   const size = await pngSize(join(root, "themes", t.id, "preview.png"));
   const wide = t.template ? t.template.landscape : page.orientation === "landscape";
-  const colors = [...new Set([h1.fill ?? h1.color, h1.barColor, h2.fill ?? h2.color, table.headFill, table.stripe, h1.line && h1.lineColor].filter(Boolean))].slice(0, 4);
+  const colors = [...new Set([h1.fill ?? h1.color, h1.barColor, h2.fill ?? h2.color, h2.barColor, table.headFill, table.stripe, h1.line && h1.lineColor].filter(Boolean))].slice(0, 4);
   return `
     <article class="theme" id="${t.id}">
       <a class="sheet-pair${wide ? " is-wide" : ""}" href="themes/${t.id}/preview.png" aria-label="${esc(t.name)}のサンプルを大きく見る"><img src="themes/${t.id}/preview.png" width="${size.width}" height="${size.height}" style="--edge:${edge(size.height)} ${edge(size.width)}" alt="${esc(t.name)}でサンプルを変換した例。${sheets.cover && t.pages[0] === 1 ? "表紙と本文" : "本文の2ページ"}" loading="lazy"></a>
@@ -40,7 +40,7 @@ const card = async (t: Entry) => {
         <table class="facts">
           <tr><th scope="row">向く文書</th><td>${esc(t.use)}</td></tr>
           <tr><th scope="row">用紙</th><td>A4 ${wide ? "横" : "縦"}、横 ${t.template?.columns ?? page.columns ?? (wide ? 60 : 40)} マス</td></tr>
-          <tr><th scope="row">フォント</th><td>${esc(text.font)}、${text.size} ポイント${/明朝|mincho/i.test(text.font) ? "。サンプル画像はゴシック体で代用" : ""}</td></tr>
+          <tr><th scope="row">フォント</th><td>${esc(text.font)}、${text.size} ポイント</td></tr>
           <tr><th scope="row">色</th><td class="colors">${colors.map((c) => `<span style="background:${ink(c as string)}"></span>`).join("")}</td></tr>
         </table>
         <div class="buttons">
