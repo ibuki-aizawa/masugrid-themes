@@ -115,13 +115,20 @@ const WITH = YAML + "excelTemplate: template.xlsx\n", enc = (s: string) => new T
 test("zip の投稿は、中のテーマを検査し、作り直した Excel とサンプルを返す", async () => {
   const b = body({ yaml: "", zip: `[theme.zip](${ZIP_URL})` });
   const asked: string[] = [];
-  const r = await checkSubmission(event(b), async (u) => { asked.push(u); return zipSync({ "t/theme.yaml": enc(WITH.replaceAll("\n", "\r\n")), "t/template.xlsx": book }); });
+  // サンプルの画像は Chrome と LibreOffice が要るので、ここでは渡した中身だけを見る
+  let drawn: Uint8Array | undefined;
+  const r = await checkSubmission(event(b), async (u) => { asked.push(u); return zipSync({ "t/theme.yaml": enc(WITH.replaceAll("\n", "\r\n")), "t/template.xlsx": book }); }, async (yaml, theme, pages, template) => {
+    assert.deepEqual([yaml, theme.name, pages], [WITH, "検査のための仮の名前", undefined]);
+    drawn = template!.data;
+    return { png: enc("png"), total: 9, pages: [1, 6] };
+  });
   assert.deepEqual(asked, [ZIP_URL]);
   assert.deepEqual(r.result.problems, []);
   assert.equal(r.yaml, WITH);
   assert.notDeepEqual(r.template, book);
   assert.deepEqual(checkTemplate(r.template!, await checkYaml(WITH, true)).removed, []);
-  assert.ok(r.png!.length > 10_000);
+  assert.deepEqual(drawn, r.template); // 画像は、届いたファイルでなく、作り直したほうから作る
+  assert.deepEqual([r.png, r.result.pages, r.result.total], [enc("png"), [1, 6], 9]);
   assert.ok(r.result.template!.texts.length > 5 && r.result.template!.removed.length && r.result.template!.images.length === 1);
 });
 test("決まりに合わない zip の投稿は、直す所を示して止まる", async () => {

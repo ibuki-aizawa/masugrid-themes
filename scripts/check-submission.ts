@@ -7,7 +7,7 @@ import { idProblem, textProblem } from "../src/check.ts";
 import { CONSENTS, metaYaml, parseSubmission } from "../src/submission.ts";
 import { TEMPLATE, TEMPLATE_LIMITS, type Cleaned } from "../src/template.ts";
 import { from, isMain, parseYaml } from "./masugrid.ts";
-import { SampleError, withRenderer } from "./render.ts";
+import { SampleError, withRenderer, type Render } from "./render.ts";
 import { checkTemplate, readPackage } from "./template.ts";
 import { check, checkYaml, readThemes } from "./themes.ts";
 
@@ -47,7 +47,7 @@ export const download: Download = async (url) => {
   throw new Error("添えられたファイルの場所が定まりません");
 };
 
-export async function checkSubmission(event: any, get: Download = download): Promise<{ result: Result; png?: Uint8Array; yaml?: string; template?: Uint8Array }> {
+export async function checkSubmission(event: any, get: Download = download, draw: Render = (...args) => withRenderer((render) => render(...args))): Promise<{ result: Result; png?: Uint8Array; yaml?: string; template?: Uint8Array }> {
   const problems: string[] = [];
   const no = (): { result: Result } => ({ result: { ok: false, problems, pages: [1, 1], total: 0, texts: [] } });
   const s = parseSubmission(String(event.issue?.body ?? ""), String(event.issue?.user?.login ?? ""));
@@ -84,7 +84,7 @@ export async function checkSubmission(event: any, get: Download = download): Pro
   if (theme && file) try { template = checkTemplate(file, theme); } catch (e) { problems.push(`Excel テンプレート: ${(e as Error).message}`); }
   if (problems.length || !theme) return no();
 
-  const drawn = await withRenderer((render) => render(yaml, theme, undefined, template)).catch((e: Error) => {
+  const drawn = await draw(yaml, theme, undefined, template).catch((e: Error) => {
     // 道具の失敗は投稿のせいではないので、そのまま止める
     if (!(e instanceof SampleError || e instanceof SpecError)) throw e;
     problems.push(`サンプルづくり: ${e.message}`);
