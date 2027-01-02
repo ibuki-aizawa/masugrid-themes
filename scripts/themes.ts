@@ -22,7 +22,7 @@ export async function check(id: string, yaml: string, metaText: string): Promise
     if (bad) fail(`meta.yaml の ${key} は、${bad}`);
   }
   const { pages } = meta;
-  if (!Array.isArray(pages) || pages.length !== 2 || !pages.every((p) => Number.isInteger(p) && p > 0)) fail("meta.yaml の pages には、見本に使うページの番号を2つ書いてください");
+  if (!Array.isArray(pages) || pages.length !== 2 || !pages.every((p) => Number.isInteger(p) && p > 0)) fail("meta.yaml の pages には、サンプルに使うページの番号を2つ書いてください");
   const extra = Object.keys(meta).filter((k) => !["name", "summary", "use", "author", "pages"].includes(k));
   if (extra.length) fail(`meta.yaml に知らない項目があります: ${extra.join("、")}`);
 

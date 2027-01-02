@@ -50,7 +50,7 @@ export async function checkSubmission(event: any): Promise<{ result: Result; png
   const drawn = await withRenderer((render) => render(s.yaml, theme)).catch((e: Error) => {
     // 道具の失敗は投稿のせいではないので、そのまま止める
     if (!(e instanceof SampleError || e instanceof SpecError)) throw e;
-    problems.push(`見本づくり: ${e.message}`);
+    problems.push(`サンプルづくり: ${e.message}`);
   });
   if (!drawn) return no();
   // 載せるときと同じ検査を、作られる meta.yaml ごと通す

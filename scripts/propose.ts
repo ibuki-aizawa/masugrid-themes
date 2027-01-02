@@ -79,19 +79,19 @@ export async function propose(event: any, checked: Awaited<ReturnType<typeof rea
   await api("PATCH", `${repo}/git/refs/heads/${branch}`, { sha: commit, force: true })
     .catch((e) => { if (e.status !== 422 && e.status !== 404) throw e; return api("POST", `${repo}/git/refs`, { ref: `refs/heads/${branch}`, sha: commit }); });
 
-  const body = `投稿 #${number} のテーマです。**承認するなら「Merge pull request」、載せないなら「Close pull request」を押してください。** Merge すると、数分でギャラリーと変換のページに出ます。
+  const body = `投稿 #${number} のテーマです。**承認するなら「Merge pull request」、載せないなら「Close pull request」を押してください。** Merge すると、数分でギャラリーとプレイグラウンドに出ます。
 
-![見本](https://raw.githubusercontent.com/${event.repository.full_name}/${commit}/${folder}/preview.png)
+![サンプル](https://raw.githubusercontent.com/${event.repository.full_name}/${commit}/${folder}/preview.png)
 
 投稿された内容:
 
 ${quote(`名前: ${s.name}\n説明: ${s.summary}\n向く文書: ${s.use}\n作者: ${s.author}\n印刷: 全 ${result.total} ページ`)}
 
-自動の検査では、書ける項目、大きさ、同じ名前がないこと、CC0 と権利の確認にチェックがあること、見本を変換できることを確かめました。
+自動の検査では、書ける項目、大きさ、同じ名前がないこと、CC0 と権利の確認にチェックがあること、サンプルを変換できることを確かめました。
 
 目で確かめる所:
 
-- 見本の見た目が崩れていないか
+- サンプルのスタイルが崩れていないか
 - 会社の名前、個人情報、宣伝、ふさわしくない言葉がないか（YAML の # の行も）
 - ほかの人のテーマの写しに見えないか
 
@@ -110,7 +110,7 @@ Closes #${number}
     await comment("検査を通りました。掲載の依頼を作る所で止まったので、管理者が確かめます。そのままお待ちください。");
     throw e;
   }
-  await comment(`検査を通り、掲載の依頼 #${pull} ができました。見本の画像もそこで見られます。管理者が目で確かめて承認すると、ギャラリーと変換のページに出ます。\n\n直すときは、この投稿の「…」から「Edit」を選んでください。取りやめるときは、この投稿を閉じてください。`);
+  await comment(`検査を通り、掲載の依頼 #${pull} ができました。サンプル画像もそこで見られます。管理者が目で確かめて承認すると、ギャラリーとプレイグラウンドに出ます。\n\n直すときは、この投稿の「…」から「Edit」を選んでください。取りやめるときは、この投稿を閉じてください。`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

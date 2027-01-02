@@ -21,7 +21,7 @@ async function pngSize(path: string): Promise<{ width: number; height: number }>
   return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) };
 }
 
-/** 見本の画像のまわりにある、台紙の色の縁(16px。render.ts で付けている)の割合。暗い画面では切り落として見せる */
+/** サンプルの画像のまわりにある、台紙の色の縁(16px。render.ts で付けている)の割合。暗い画面では切り落として見せる */
 const edge = (side: number) => `${(1600 / side).toFixed(3)}%`;
 
 const card = async (t: Entry) => {
@@ -31,14 +31,14 @@ const card = async (t: Entry) => {
   const colors = [...new Set([h1.fill ?? h1.color, h1.barColor, h2.fill ?? h2.color, table.headFill, table.stripe, h1.line && h1.lineColor].filter(Boolean))].slice(0, 4);
   return `
     <article class="theme" id="${t.id}">
-      <a class="sheet-pair${wide ? " is-wide" : ""}" href="themes/${t.id}/preview.png" aria-label="${esc(t.name)}の見本を大きく見る"><img src="themes/${t.id}/preview.png" width="${size.width}" height="${size.height}" style="--edge:${edge(size.height)} ${edge(size.width)}" alt="${esc(t.name)}で見本を変換した例。${sheets.cover && t.pages[0] === 1 ? "表紙と本文" : "本文の2ページ"}" loading="lazy"></a>
+      <a class="sheet-pair${wide ? " is-wide" : ""}" href="themes/${t.id}/preview.png" aria-label="${esc(t.name)}のサンプルを大きく見る"><img src="themes/${t.id}/preview.png" width="${size.width}" height="${size.height}" style="--edge:${edge(size.height)} ${edge(size.width)}" alt="${esc(t.name)}でサンプルを変換した例。${sheets.cover && t.pages[0] === 1 ? "表紙と本文" : "本文の2ページ"}" loading="lazy"></a>
       <div class="theme-text">
         <h2>${esc(t.name)}</h2>
         <p class="summary">${esc(t.summary)}</p>
         <table class="facts">
           <tr><th scope="row">向く文書</th><td>${esc(t.use)}</td></tr>
           <tr><th scope="row">用紙</th><td>A4 ${wide ? "横" : "縦"}、横 ${page.columns ?? (wide ? 60 : 40)} マス</td></tr>
-          <tr><th scope="row">文字</th><td>${esc(text.font)}、${text.size} ポイント${/明朝|mincho/i.test(text.font) ? "。見本の画像はゴシック体で代用" : ""}</td></tr>
+          <tr><th scope="row">フォント</th><td>${esc(text.font)}、${text.size} ポイント${/明朝|mincho/i.test(text.font) ? "。サンプル画像はゴシック体で代用" : ""}</td></tr>
           <tr><th scope="row">色</th><td class="colors">${colors.map((c) => `<span style="background:${ink(c as string)}"></span>`).join("")}</td></tr>
         </table>
         <div class="buttons">
@@ -56,16 +56,16 @@ const cards = (await Promise.all(themes.map(card))).join("\n");
 await writeFile(join(out, "index.html"), html.replace("<!-- themes -->", () => cards).replaceAll("<!-- count -->", String(themes.length)));
 await cp(join(root, "site/style.css"), join(out, "style.css"));
 
-// ---- 投稿のページ。検査と見本づくりは、変換のページと同じ Masugrid の部品を使う
+// ---- 投稿のページ。検査とサンプルづくりは、変換のページと同じ Masugrid の部品を使う
 
 const icon = /^<link rel="icon".*$/m.exec(html)![0];
 await writeFile(join(out, "submit.html"), (await readFile(join(root, "site/submit.html"), "utf8")).replace("<!-- icon -->", () => icon));
 const { build } = await import(pathToFileURL(need.resolve("esbuild")).href);
-// 図を描く Mermaid は大きいので載せない。見本から図と画像と、図への参照を外す
+// 図を描く Mermaid は大きいので載せない。サンプルから図と画像と、図への参照を外す
 const sample = (await readFile(join(masugrid, "examples/spec.md"), "utf8")).replace(/^```mermaid\n[\s\S]*?^```\n/gm, "").replace(/^!\[.*\n/gm, "").replace(/\[図: [^\]\n]+\]/g, "図");
-// 投稿のページは、見本の変換で注意が出ると YAML のせいだと伝える。本体の見本が変わって、どの YAML も通らなくなるのを防ぐ
+// 投稿のページは、サンプルの変換で注意が出ると YAML のせいだと伝える。本体のサンプルが変わって、どの YAML も通らなくなるのを防ぐ
 const { convert } = await from("src/index.ts");
-await convert(sample, { renderDiagrams: async () => [], onWarning: (m: string) => { throw new Error(`投稿のページの見本を変換できません: ${m}`); } });
+await convert(sample, { renderDiagrams: async () => [], onWarning: (m: string) => { throw new Error(`投稿のページのサンプルを変換できません: ${m}`); } });
 const { metafile } = await build({
   absWorkingDir: masugrid, entryPoints: [join(root, "site/submit.ts")], outfile: join(out, "submit.js"), nodePaths: [join(masugrid, "node_modules")], alias: { masugrid },
   define: { SAMPLE: JSON.stringify(sample), LISTED: JSON.stringify(themes.map(({ id, name }) => ({ id, name }))) },

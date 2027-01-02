@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>テーマを投稿する - Masugrid</title>
-<meta name="description" content="自分で作った Masugrid のテーマ(YAML)を、見た目を確かめてからギャラリーに投稿するページです。">
+<meta name="description" content="自分で作った Masugrid のテーマ(YAML)を、プレビューで確かめてからギャラリーに投稿するページです。">
 <!-- icon -->
 <script src="mode.js"></script>
 <link rel="stylesheet" href="style.css">
@@ -32,7 +32,7 @@
   <section class="hero">
     <div class="wrap">
       <h1><span>自分のテーマを</span><span>投稿する</span></h1>
-      <p class="lead">見た目をここで確かめてから、GitHub で送ります。GitHub アカウントが要ります。</p>
+      <p class="lead">プレビューをここで確かめてから、GitHub で送ります。GitHub アカウントが要ります。</p>
     </div>
   </section>
 
@@ -45,7 +45,7 @@
         <div class="input" id="drop">
           <div class="open-row">
             <button class="button" type="button" id="open">ファイルを開く</button>
-            <span class="hint">ここにファイルを落とすか、下の欄に貼り付けることもできます。</span>
+            <span class="hint">ここにファイルをドロップするか、下の欄に貼り付けることもできます。</span>
             <input type="file" id="picker" accept=".yaml,.yml" hidden>
           </div>
           <p class="hint from-studio">YAML がなくても、<a href="../masugrid-studio/">Masugrid Studio</a> で画面から作れます。「エクスポート」の画面から、作ったテーマを持ってここへ進めます。</p>
@@ -54,8 +54,8 @@
           <textarea id="yaml" class="code-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="yaml-message" placeholder="name: Soft Green&#10;extends: standard&#10;text: { color: 203020 }"></textarea>
         </div>
         <div class="output">
-          <div class="tabs" id="tabs" role="tablist" aria-label="見本のシート" hidden></div>
-          <div class="stage" id="stage" role="tabpanel" tabindex="0" aria-label="見本"><p class="hint">YAML を選ぶと、見本の仕様書に当てた見た目がここに出ます。</p></div>
+          <div class="tabs" id="tabs" role="tablist" aria-label="サンプルのシート" hidden></div>
+          <div class="stage" id="stage" role="tabpanel" tabindex="0" aria-label="サンプル"><p class="hint">YAML を選ぶと、サンプルの仕様書に適用したプレビューがここに出ます。</p></div>
         </div>
       </div>
     </section>
@@ -64,8 +64,8 @@
       <h2 id="step-2"><b>2</b>一覧に出す内容を書く</h2>
       <div class="step-body fields">
         <div class="field"><span class="field-name">テーマの名前</span><div><output id="theme_name" class="name-out" for="yaml">YAML の name が入ります</output></div></div>
-        <div class="field"><label for="theme_id">英数字の名前</label><div><input id="theme_id" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="soft-green" aria-describedby="theme_id-note"><p class="hint" id="theme_id-note">ページの住所とファイルの名前に使います。英小文字、数字、- だけ。</p></div></div>
-        <div class="field"><label for="summary">説明</label><div><input id="summary" maxlength="60" autocomplete="off" placeholder="淡い緑の見出しと、細い線の表" aria-describedby="summary-note"><p class="hint" id="summary-note">どんな見た目か。60文字まで。</p></div></div>
+        <div class="field"><label for="theme_id">英数字の名前</label><div><input id="theme_id" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="soft-green" aria-describedby="theme_id-note"><p class="hint" id="theme_id-note">ページの URL とファイル名に使います。英小文字、数字、- だけ。</p></div></div>
+        <div class="field"><label for="summary">説明</label><div><input id="summary" maxlength="60" autocomplete="off" placeholder="淡い緑の見出しと、細い線の表" aria-describedby="summary-note"><p class="hint" id="summary-note">どんなスタイルか。60文字まで。</p></div></div>
         <div class="field"><label for="use">向く文書</label><div><input id="use" maxlength="40" autocomplete="off" placeholder="社内の手順書や、読み物の多い資料に" aria-describedby="use-note"><p class="hint" id="use-note">40文字まで。</p></div></div>
       </div>
     </section>

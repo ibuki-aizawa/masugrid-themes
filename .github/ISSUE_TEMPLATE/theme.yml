@@ -7,14 +7,14 @@ body:
   - type: markdown
     attributes:
       value: |
-        [投稿のページ](https://ibuki-aizawa.github.io/masugrid-themes/submit.html)で YAML を選ぶと、検査と見た目の確認をしてから、この欄を埋めて開けます。
+        [投稿のページ](https://ibuki-aizawa.github.io/masugrid-themes/submit.html)で YAML を選ぶと、検査とプレビューの確認をしてから、この欄を埋めて開けます。
 
         **送った内容は、載る前から誰でも見られます。** 会社の名前、お客様の名前、個人情報が入っていないか、もう一度確かめてください。
   - type: input
     id: theme_id
     attributes:
       label: 英数字の名前
-      description: ページの住所とファイルの名前に使います。英小文字で始め、英小文字、数字、- だけの2から40文字
+      description: ページの URL とファイル名に使います。英小文字で始め、英小文字、数字、- だけの2から40文字
       placeholder: soft-green
     validations:
       required: true
@@ -30,7 +30,7 @@ body:
     id: summary
     attributes:
       label: 説明
-      description: どんな見た目か。60文字まで
+      description: どんなスタイルか。60文字まで
       placeholder: 淡い緑の見出しと、細い線の表
     validations:
       required: true

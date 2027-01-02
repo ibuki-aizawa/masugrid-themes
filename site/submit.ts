@@ -1,4 +1,4 @@
-// 投稿のページ。YAML をその場で検査し、見本に当てて見せてから、GitHub の投稿フォームを埋めて開く。このページからは何も送らない。
+// 投稿のページ。YAML をその場で検査し、サンプルに当てて見せてから、GitHub の投稿フォームを埋めて開く。このページからは何も送らない。
 import "masugrid/web/zod.ts"; // いちばん先に読み込む
 import { builtinThemes, convert, resolveTheme } from "masugrid/src/index.ts";
 import { drawSheet, readSheets } from "masugrid/web/preview.ts";
@@ -58,7 +58,7 @@ function showSheets(xlsx: Uint8Array): void {
       t.setAttribute("aria-selected", String(k === i));
       (t as HTMLElement).tabIndex = k === i ? 0 : -1;
     });
-    stage.setAttribute("aria-label", `見本の${sheets[i]!.name}`);
+    stage.setAttribute("aria-label", `サンプルの${sheets[i]!.name}`);
     stage.replaceChildren(drawSheet(sheets[i]!));
     stage.scrollTo(0, 0);
     fit();
@@ -83,7 +83,7 @@ function showSheets(xlsx: Uint8Array): void {
   show(0);
 }
 
-/** YAML を検査し、見本を作り直す。打っている途中の古い結果は捨てる */
+/** YAML を検査し、サンプルを作り直す。打っている途中の古い結果は捨てる */
 async function update(): Promise<void> {
   const mine = ++turn, text = yaml.value;
   say(formMessage, "", true);
@@ -102,7 +102,7 @@ async function update(): Promise<void> {
     themeName = theme.name;
     const id = theme.name.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^[^a-z]+|-+$/g, "").slice(0, 40);
     if (!idTyped) inputs.theme_id.value = idProblem(id) ? "" : freeId(id);
-    say(yamlMessage, "この YAML は使えます。見本の見た目を確かめてください。図は、変換のページでこの YAML を開くと見られます。");
+    say(yamlMessage, "この YAML は使えます。サンプルのプレビューを確かめてください。図は、プレイグラウンドでこの YAML を開くと見られます。");
     showSheets(xlsx);
   } catch (e) {
     if (mine !== turn) return;
@@ -120,7 +120,7 @@ async function open(file: File | undefined): Promise<void> {
   if (!/\.ya?ml$/i.test(file.name)) { say(yamlMessage, `${file.name} は使えません。拡張子が .yaml か .yml のファイルを選んでください。`, true); return; }
   if (file.size > 100_000) { say(yamlMessage, "ファイルが大きすぎます。20 KB までにしてください。", true); return; }
   try { yaml.value = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()); }
-  catch { say(yamlMessage, "文字を読めません。UTF-8 で保存し直してください。", true); return; }
+  catch { say(yamlMessage, "テキストを読めません。UTF-8 で保存し直してください。", true); return; }
   yaml.scrollTop = 0;
   await update();
 }

@@ -1,4 +1,4 @@
-// 載せているテーマの見本の画像を作り直す。meta.yaml の pages の2ページを並べる。
+// 載せているテーマのサンプル画像を作り直す。meta.yaml の pages の2ページを並べる。
 // 使い方: npm run preview [テーマの名前…]
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";

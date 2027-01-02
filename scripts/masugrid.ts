@@ -1,4 +1,4 @@
-// テーマの検査と見本づくりには、Masugrid 本体をそのまま使う。
+// テーマの検査とサンプルづくりには、Masugrid 本体をそのまま使う。
 // このフォルダーの中の masugrid/ か、隣の ../masugrid を読む。ほかの場所なら、環境変数 MASUGRID で指定する。
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";

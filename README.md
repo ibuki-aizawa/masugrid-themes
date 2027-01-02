@@ -4,7 +4,7 @@ Markdown の仕様書を Excel 方眼紙に変換する [Masugrid](https://githu
 
 - **見て選ぶ:** https://ibuki-aizawa.github.io/masugrid-themes/
 - **プレイグラウンドで使う:** https://ibuki-aizawa.github.io/masugrid/ の「テーマ」から、ここにあるテーマを選べます。
-- **コマンドで使う:** `theme.yaml` をダウンロードし、`--theme` で指定します。Masugrid 0.1.1 以上が要ります。
+- **CLI で使う:** `theme.yaml` をダウンロードし、`--theme` で指定します。Masugrid 0.1.1 以上が要ります。
 
 ## 中身
 
@@ -13,8 +13,8 @@ Markdown の仕様書を Excel 方眼紙に変換する [Masugrid](https://githu
 | ファイル | 内容 |
 | --- | --- |
 | `theme.yaml` | テーマの設定。書ける項目は、[Masugrid の説明](https://github.com/ibuki-aizawa/masugrid#テーマ)のとおり |
-| `meta.yaml` | 名前、説明、向く文書、作者、見本に使う2ページの番号 |
-| `preview.png` | 見本の画像。`npm run preview` で作る |
+| `meta.yaml` | 名前、説明、向く文書、作者、サンプルに使う2ページの番号 |
+| `preview.png` | サンプル画像。`npm run preview` で作る |
 
 載せるテーマの決まりは次のとおりです。`npm test` と `npm run build` が確かめます。
 
@@ -24,12 +24,12 @@ Markdown の仕様書を Excel 方眼紙に変換する [Masugrid](https://githu
 
 ## 投稿する
 
-[投稿のページ](https://ibuki-aizawa.github.io/masugrid-themes/submit.html)で YAML を選ぶと、見た目を確かめてから、埋まった投稿フォームを GitHub で開けます。GitHub アカウントが要ります。
+[投稿のページ](https://ibuki-aizawa.github.io/masugrid-themes/submit.html)で YAML を選ぶと、プレビューを確かめてから、埋まった投稿フォームを GitHub で開けます。GitHub アカウントが要ります。
 
 YAML を書かずに作るときは、[Masugrid Studio](https://ibuki-aizawa.github.io/masugrid-studio/) を使います。「エクスポート」の画面から、作ったテーマを持って投稿のページへ進めます。
 
 1. フォームの確認の3つにチェックを入れて送ると、自動で検査します。直す所があれば、投稿への返事で知らせます。投稿を直すと、もう一度検査します。
-2. 検査を通ると、見本の画像が付いた掲載の依頼（pull request）が自動でできます。
+2. 検査を通ると、サンプル画像が付いた掲載の依頼（pull request）が自動でできます。
 3. 管理者が目で確かめて承認すると、数分で一覧とプレイグラウンドに出ます。取りやめるときは、投稿を閉じてください。
 
 - テーマは [CC0 1.0](themes/LICENSE) で公開します。自分で作ったものだけを送ってください。
@@ -53,7 +53,7 @@ git clone https://github.com/ibuki-aizawa/masugrid-themes.git
 cd masugrid-themes
 npm test
 npm run build     # dist/ にページを作る
-npm run preview   # 見本の画像を作り直す。LibreOffice と pdftoppm も要る
+npm run preview   # サンプル画像を作り直す。LibreOffice と pdftoppm も要る
 ```
 
 ## ライセンス
