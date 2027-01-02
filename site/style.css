@@ -138,6 +138,7 @@ summary { padding-block: 6px; cursor: pointer; }
 }
 @media (max-width: 640px) {
   .mode { order: 1; margin: 0 -12px 0 auto; } /* 1段目の右端。2段目がリンク */
-  .top-nav { order: 2; margin-left: 0; width: 100%; }
+  .top-nav { order: 2; margin-left: 0; width: 100%; flex-wrap: wrap; gap: 0 10px; }
+  .top-nav a { font-size: 13px; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
