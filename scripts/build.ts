@@ -54,7 +54,7 @@ const card = async (t: Entry) => {
 const html = await readFile(join(root, "site/index.html"), "utf8");
 const cards = (await Promise.all(themes.map(card))).join("\n");
 await writeFile(join(out, "index.html"), html.replace("<!-- themes -->", () => cards).replaceAll("<!-- count -->", String(themes.length)));
-await cp(join(root, "site/style.css"), join(out, "style.css"));
+for (const f of ["style.css", "og.png"]) await cp(join(root, "site", f), join(out, f));
 
 // ---- 投稿のページ。検査とサンプルづくりは、変換のページと同じ Masugrid の部品を使う
 
