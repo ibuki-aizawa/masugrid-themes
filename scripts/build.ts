@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { fillRevisions } from "../src/sample.ts";
 import { REPOSITORY } from "../src/submission.ts";
 import { from, masugrid, need, root } from "./masugrid.ts";
 import { readThemes, type Entry } from "./themes.ts";
@@ -63,7 +62,7 @@ const icon = /^<link rel="icon".*$/m.exec(html)![0];
 await writeFile(join(out, "submit.html"), (await readFile(join(root, "site/submit.html"), "utf8")).replace("<!-- icon -->", () => icon));
 const { build } = await import(pathToFileURL(need.resolve("esbuild")).href);
 // 図を描く Mermaid は大きいので載せない。見本から図と画像と、図への参照を外す
-const sample = fillRevisions(await readFile(join(masugrid, "examples/spec.md"), "utf8")).replace(/^```mermaid\n[\s\S]*?^```\n/gm, "").replace(/^!\[.*\n/gm, "").replace(/\[図: [^\]\n]+\]/g, "図");
+const sample = (await readFile(join(masugrid, "examples/spec.md"), "utf8")).replace(/^```mermaid\n[\s\S]*?^```\n/gm, "").replace(/^!\[.*\n/gm, "").replace(/\[図: [^\]\n]+\]/g, "図");
 // 投稿のページは、見本の変換で注意が出ると YAML のせいだと伝える。本体の見本が変わって、どの YAML も通らなくなるのを防ぐ
 const { convert } = await from("src/index.ts");
 await convert(sample, { renderDiagrams: async () => [], onWarning: (m: string) => { throw new Error(`投稿のページの見本を変換できません: ${m}`); } });

@@ -2,22 +2,34 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
-import { from, masugrid } from "../scripts/masugrid.ts";
-import { aboutSample, fillRevisions } from "../src/sample.ts";
+import { from, masugrid, parseYaml } from "../scripts/masugrid.ts";
+import { fillRevisions } from "../src/sample.ts";
 
-const sample = fillRevisions((await readFile(join(masugrid, "examples/spec.md"), "utf8")).replace(/^```mermaid\n[^]*?^```\n/gm, "").replace(/^!\[.*\n/gm, "").replace(/\[図: [^\]\n]+\]/g, "図"));
-const convert = async (yaml: string) => {
-  const { convert } = await from("src/index.ts"), warnings: string[] = [];
-  await convert(sample, { theme: "theme.yaml", loadFile: async () => new TextEncoder().encode(yaml), renderDiagrams: async () => [], onWarning: (m: string) => warnings.push(m) });
-  return warnings;
+const sample = (await readFile(join(masugrid, "examples/spec.md"), "utf8")).replace(/^```mermaid\n[^]*?^```\n/gm, "").replace(/^!\[.*\n/gm, "").replace(/\[図: [^\]\n]+\]/g, "図");
+const { convert, resolveTheme } = await from("src/index.ts");
+const make = async (yaml: string) => {
+  const filled = fillRevisions(sample, await resolveTheme(parseYaml(yaml))), warnings: string[] = [];
+  await convert(filled, { theme: "theme.yaml", loadFile: async () => new TextEncoder().encode(yaml), renderDiagrams: async () => [], onWarning: (m: string) => warnings.push(m) });
+  return { table: /<section class="revisions">\n\n([^]*?)\n\n<\/section>/.exec(filled)![1]!.split("\n"), warnings };
 };
 
-test("改訂履歴の列を変えたテーマも、見本に当てられる", async () => {
-  assert.deepEqual(await convert("name: 見本\nrevisions: { columns: [{ label: 区分, field: kind }, { label: 変更箇所, field: place }, { label: 内容, field: description }] }\n"), []);
+test("改訂履歴の列を変えていないテーマでは、見本は変わらない", async () => {
+  const r = await make("name: 見本\n");
+  assert.equal(r.table[0], "| 版 | 日付 | 担当 | 改訂内容 |");
+  assert.deepEqual(r.warnings, []);
 });
-test("見本にない項目の列は、注意として止めない", async () => {
-  const warnings = await convert('name: 見本\nrevisions: { columns: [{ label: "確認\\n印", field: column9 }, { label: 内容, field: description }] }\n');
-  assert.equal(warnings.length, 1);
-  assert.ok(warnings.every(aboutSample));
-  assert.ok(!aboutSample("ほかの注意"));
+test("改訂履歴の列を変えたテーマも、見本に当てられる", async () => {
+  const r = await make("name: 見本\nrevisions: { columns: [{ label: No, field: no }, { label: 区分, field: kind }, { label: 変更箇所, field: place }, { label: 内容, field: description }] }\n");
+  assert.deepEqual([r.table[0], r.table[2]], ["| No | 区分 | 変更箇所 | 内容 |", "| 1 | 新規 | 全体 | 初版作成 |"]);
+  assert.deepEqual(r.warnings, []);
+});
+test("見本にない項目の列は、空のまま見せる", async () => {
+  const r = await make('name: 見本\nrevisions: { columns: [{ label: "確認\\n印", field: column9 }, { label: 内容, field: description }] }\n');
+  assert.deepEqual([r.table[0], r.table[2]], ["| 確認<br>印 | 内容 |", "|  | 初版作成 |"]);
+  assert.deepEqual(r.warnings, []);
+});
+test("sections で決めた列も、見本に当てられる", async () => {
+  const r = await make("name: 見本\nsections: { revisions: { columns: [{ label: 版, width: 4 }, { label: 承認 }] } }\n");
+  assert.deepEqual([r.table[0], r.table[2]], ["| 版 | 承認 |", "| 1.0 |  |"]);
+  assert.deepEqual(r.warnings, []);
 });

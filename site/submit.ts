@@ -4,7 +4,7 @@ import { builtinThemes, convert, resolveTheme } from "masugrid/src/index.ts";
 import { drawSheet, readSheets } from "masugrid/web/preview.ts";
 import { parse as parseYaml } from "yaml";
 import { createYamlCheck, idProblem, textProblem } from "../src/check.ts";
-import { aboutSample } from "../src/sample.ts";
+import { fillRevisions } from "../src/sample.ts";
 import { formUrl } from "../src/submission.ts";
 
 declare const SAMPLE: string;
@@ -93,8 +93,8 @@ async function update(): Promise<void> {
     const theme = await checkYaml(text);
     if (taken.some((t) => fold(t.name) === fold(theme.name))) throw new Error(`「${theme.name}」という名前のテーマは、もうあります。YAML の name を変えてください`);
     const warnings: string[] = [];
-    const xlsx = await convert(SAMPLE, {
-      theme: "theme.yaml", loadFile: async () => new TextEncoder().encode(text), renderDiagrams: async () => [], onWarning: (m) => { if (!aboutSample(m)) warnings.push(m); },
+    const xlsx = await convert(fillRevisions(SAMPLE, theme), {
+      theme: "theme.yaml", loadFile: async () => new TextEncoder().encode(text), renderDiagrams: async () => [], onWarning: (m) => { warnings.push(m); },
     });
     if (mine !== turn) return;
     if (warnings.length) throw new Error(warnings.join("\n"));
