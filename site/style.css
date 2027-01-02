@@ -58,6 +58,8 @@ a { color: inherit; text-underline-offset: 3px; }
 .hero h1 span { display: inline-block; }
 .hero .button { margin-top: var(--m); }
 .lead { max-width: calc(var(--m) * 40); margin-top: var(--m); padding: calc(var(--m) / 2) var(--m) calc(var(--m) / 2) 0; background: var(--paper); }
+.lead > span { display: block; } /* 1文ごとに改行する */
+.lead > span > span { display: inline-block; } /* 語の途中で折り返さない */
 
 .theme { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); margin-top: calc(var(--m) * 1.5); background: var(--paper); border: 1px solid var(--line); scroll-margin-top: var(--m); }
 .sheet-pair { display: grid; place-items: center; padding: var(--m); background: var(--mat); border-right: 1px solid var(--line); }
