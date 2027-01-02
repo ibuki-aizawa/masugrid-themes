@@ -242,7 +242,7 @@ export function createTemplateCheck({ readTemplate, writeXlsx, unzipSync }: Engi
         say("画像の説明", alt);
         return [{ row: p.row, col: p.col, offsetX: between(p.offsetX, 0, 4000, 0), offsetY: between(p.offsetY, 0, 4000, 0), width, height, data: made.data, ext: made.ext, alt }];
       });
-      const bar = (v: string | undefined, what: string) => { const c = v && clear(v).replace(/&G/g, ""); if (c) say(what, c); return c || undefined; };
+      const bar = (v: string | undefined, what: string) => { const c = v && clear(v).replace(/&G/g, "").replace(/&"([^"]*)"/g, (m, f: string) => (BAR_FONT.test(f) ? m : "")); if (c) say(what, readable(c)); return c || undefined; };
       const size = (v: number) => between(v, 0, 2000, 20), margin = (k: string) => between(s.margins?.[k], 0, 10, 0.5);
       return {
         name: s.name, rowCount: rows, cells, merges: s.merges, pictures, links: [], breaks: [], firstPage: 1, header: bar(s.header, "ヘッダー"), footer: bar(s.footer, "フッター"),
@@ -269,6 +269,10 @@ export function createTemplateCheck({ readTemplate, writeXlsx, unzipSync }: Engi
     return { data: made, texts, images, removed, columns: main.layout.columns, landscape: main.layout.orientation === "landscape" };
   };
 }
+
+const BAR_FONT = /^[\p{L}\p{N} ._-]{1,31}(,[\p{L} ]{1,20})?$/u;
+/** ヘッダーとフッターの書式の記号を、読める形にする */
+const readable = (s: string) => s.replace(/&"[^"]*"|&K[0-9A-F]{6}|&\d+ ?/g, "").replace(/&([LCR])/g, (_, k: string) => ` ${{ L: "左", C: "中央", R: "右" }[k]}: `).trim();
 
 function letters(col: number): string {
   let s = "";

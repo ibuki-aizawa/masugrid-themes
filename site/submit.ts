@@ -8,7 +8,7 @@ import { drawSheet, readSheets } from "masugrid/web/preview.ts";
 import { unzipSync, zipSync } from "fflate";
 import { parse as parseYaml } from "yaml";
 import { createYamlCheck, idProblem, textProblem } from "../src/check.ts";
-import { fillRevisions } from "../src/sample.ts";
+import { fitSample } from "../src/sample.ts";
 import { FIELDS, formUrl } from "../src/submission.ts";
 import { createTemplateCheck, readPackage, TEMPLATE, TEMPLATE_LIMITS, type Cleaned } from "../src/template.ts";
 
@@ -120,7 +120,7 @@ async function update(): Promise<void> {
     if (taken.some((t) => fold(t.name) === fold(theme.name))) throw new Error(`「${theme.name}」という名前のテーマは、もうあります。YAML の name を変えてください`);
     const made = theme.excelTemplate ? checkTemplate(original!, theme) : undefined;
     const warnings: string[] = [];
-    const xlsx = await convert(fillRevisions(SAMPLE, theme), {
+    const xlsx = await convert(fitSample(SAMPLE, theme, made?.texts), {
       theme: "theme.yaml", loadFile: async (path) => path === TEMPLATE && made ? made.data : new TextEncoder().encode(text), renderDiagrams: async () => [], onWarning: (m) => { warnings.push(m); },
     });
     if (mine !== turn) return;

@@ -84,7 +84,7 @@ export async function checkSubmission(event: any, get: Download = download): Pro
   if (theme && file) try { template = checkTemplate(file, theme); } catch (e) { problems.push(`Excel テンプレート: ${(e as Error).message}`); }
   if (problems.length || !theme) return no();
 
-  const drawn = await withRenderer((render) => render(yaml, theme, undefined, template?.data)).catch((e: Error) => {
+  const drawn = await withRenderer((render) => render(yaml, theme, undefined, template)).catch((e: Error) => {
     // 道具の失敗は投稿のせいではないので、そのまま止める
     if (!(e instanceof SampleError || e instanceof SpecError)) throw e;
     problems.push(`サンプルづくり: ${e.message}`);

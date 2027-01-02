@@ -4,8 +4,8 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { fillRevisions } from "../src/sample.ts";
-import { TEMPLATE } from "../src/template.ts";
+import { fitSample } from "../src/sample.ts";
+import { TEMPLATE, type Cleaned } from "../src/template.ts";
 import { from, masugrid, puppeteer } from "./masugrid.ts";
 
 const run = (command: string, args: string[]) => promisify(execFile)(command, args, { timeout: 180_000, killSignal: "SIGKILL" });
@@ -15,7 +15,7 @@ const noSandbox = process.getuid?.() === 0;
 export class SampleError extends Error {}
 
 export type Rendered = { png: Uint8Array; total: number; pages: [number, number] };
-export type Render = (yaml: string, theme: any, pages?: number[], template?: Uint8Array) => Promise<Rendered>;
+export type Render = (yaml: string, theme: any, pages?: number[], template?: Pick<Cleaned, "data" | "texts">) => Promise<Rendered>;
 
 /** サンプルの画像を作る道具を用意し、使い終わったら片付ける。pages を省くと、最初のページと、表のある本文のページを選ぶ */
 export async function withRenderer<T>(use: (render: Render) => Promise<T>): Promise<T> {
@@ -33,8 +33,8 @@ export async function withRenderer<T>(use: (render: Render) => Promise<T>): Prom
       const dir = await mkdtemp(join(work, "theme-"));
       const file = join(dir, "theme.yaml"), warnings: string[] = [];
       await writeFile(file, yaml);
-      if (template) await writeFile(join(dir, TEMPLATE), template);
-      await writeFile(join(dir, "a.xlsx"), await convertFile(fillRevisions(sample, theme), {
+      if (template) await writeFile(join(dir, TEMPLATE), template.data);
+      await writeFile(join(dir, "a.xlsx"), await convertFile(fitSample(sample, theme, template?.texts), {
         baseDir: join(masugrid, "examples"), theme: file, browser: { noSandbox }, onWarning: (m: string) => { warnings.push(m); },
       }));
       if (warnings.length) throw new SampleError(`サンプルを変換すると、注意が出ます。\n${warnings.join("\n")}`);
