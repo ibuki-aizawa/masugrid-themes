@@ -13,7 +13,7 @@ export const LIMITS = { name: 20, summary: 60, use: 40, author: 40 } as const;
 const MERMAID_THEMES = ["default", "neutral", "dark", "forest", "base"];
 // 色、数、フォントの名前だけ。url() や、文字列を閉じて別の指定を足す書き方は通さない
 const PLAIN = /^(#[0-9a-f]{3,8}|-?\d+(\.\d+)?(px|pt|em|%)?|[\p{L}\p{N} ,._-]{1,80})$/iu;
-const HIDDEN = /[\p{Cc}\p{Cf}\u2028\u2029]/u;
+export const HIDDEN = /[\p{Cc}\p{Cf}\u2028\u2029]/u;
 // タブと改行のほかの、目に見えない文字。向きを変える文字などで、確かめる人の目をごまかせないようにする
 const HIDDEN_IN_YAML = /(?![\t\n\r])[\p{Cc}\p{Cf}\u2028\u2029]/u;
 
@@ -27,8 +27,8 @@ export function textProblem(key: keyof typeof LIMITS, v: unknown): string | unde
 }
 
 export function createYamlCheck({ resolveTheme, builtinThemes, parseYaml }: Engine) {
-  /** theme.yaml を確かめ、Masugrid が使う形にして返す。決まりに合わなければ、直す所を示して止まる */
-  return async (yaml: string): Promise<any> => {
+  /** theme.yaml を確かめ、Masugrid が使う形にして返す。決まりに合わなければ、直す所を示して止まる。template は、Excel テンプレートが添えられているか */
+  return async (yaml: string, template = false): Promise<any> => {
     const fail = (m: string): never => { throw new Error(m); };
     const data = new TextEncoder().encode(yaml);
     if (data.length > MAX_BYTES) fail(`theme.yaml は ${MAX_BYTES / 1000} KB までです`);
@@ -38,7 +38,8 @@ export function createYamlCheck({ resolveTheme, builtinThemes, parseYaml }: Engi
     catch (e) { fail(`theme.yaml を YAML として読めません。\n${(e as Error).message}`); }
     if (typeof own !== "object" || !own || Array.isArray(own)) fail("theme.yaml に設定がありません");
     if (own.extends !== undefined && !(typeof own.extends === "string" && Object.hasOwn(builtinThemes, own.extends))) fail(`extends に書けるのは ${Object.keys(builtinThemes).join("、")} だけです`);
-    if (own.excelTemplate !== undefined && own.excelTemplate !== "null") fail("excelTemplate は使えません。ここでは YAML だけのテーマを扱います");
+    const points = own.excelTemplate !== undefined && own.excelTemplate !== "null";
+    if (template ? own.excelTemplate !== "template.xlsx" : points) fail(template ? "Excel テンプレートを付けるテーマには、excelTemplate: template.xlsx と書いてください" : "excelTemplate を使うテーマは、theme.yaml と template.xlsx を zip にして投稿してください");
     const theme = await resolveTheme("theme.yaml", async () => data)
       .catch((e: Error) => fail(e.message.replace(/(?:\(全体\): )?Unrecognized keys?: /g, "使えない項目があります: ")));
     if (!MERMAID_THEMES.includes(theme.mermaid.theme)) fail(`mermaid.theme は ${MERMAID_THEMES.join("、")} のどれかにしてください`);

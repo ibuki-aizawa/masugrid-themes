@@ -1,7 +1,7 @@
 # 投稿フォームから届いたテーマを検査し、通ったものを、掲載の依頼(pull request)にする。載せるかどうかは、人が決める。
 # 投稿は知らない人が書いたもの。次の2つを守る。
 #   - 投稿の文字を、この設定やシェルに差し込まない。スクリプトが GITHUB_EVENT_PATH のファイルから読む
-#   - 投稿を変換して画像にする所(check)には、書き込みの権限を渡さない
+#   - 投稿を変換して画像にする所(check)には、書き込みの権限を渡さない。添えられた zip もそこで受け取り、作り直したものだけを次へ渡す
 # リポジトリの Settings > Actions > General で「Allow GitHub Actions to create and approve pull requests」を有効にすると動く。
 name: テーマの投稿
 on:

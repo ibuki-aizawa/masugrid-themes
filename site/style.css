@@ -155,3 +155,11 @@ summary { padding-block: 6px; cursor: pointer; }
   .spec th { width: 7em; white-space: nowrap; padding-inline: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Excel テンプレート付きのテーマ */
+.badge { display: inline-block; margin-left: 10px; padding: 0 8px; font-size: 12px; line-height: 20px; font-weight: 400; vertical-align: middle; white-space: nowrap; background: var(--head); border: 1px solid var(--line); }
+.book { padding: calc(var(--m) * .75) var(--m); border-top: 1px solid var(--line); font-size: 14px; }
+.book-name { font-weight: 700; }
+.book details { margin-top: 8px; }
+.book summary { cursor: pointer; }
+.book ul { margin: 4px 0 0; padding-left: 1.4em; max-height: 12em; overflow: auto; overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; }

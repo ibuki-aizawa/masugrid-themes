@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { fillRevisions } from "../src/sample.ts";
+import { TEMPLATE } from "../src/template.ts";
 import { from, masugrid, puppeteer } from "./masugrid.ts";
 
 const run = (command: string, args: string[]) => promisify(execFile)(command, args, { timeout: 180_000, killSignal: "SIGKILL" });
@@ -14,7 +15,7 @@ const noSandbox = process.getuid?.() === 0;
 export class SampleError extends Error {}
 
 export type Rendered = { png: Uint8Array; total: number; pages: [number, number] };
-export type Render = (yaml: string, theme: any, pages?: number[]) => Promise<Rendered>;
+export type Render = (yaml: string, theme: any, pages?: number[], template?: Uint8Array) => Promise<Rendered>;
 
 /** サンプルの画像を作る道具を用意し、使い終わったら片付ける。pages を省くと、最初のページと、表のある本文のページを選ぶ */
 export async function withRenderer<T>(use: (render: Render) => Promise<T>): Promise<T> {
@@ -28,10 +29,11 @@ export async function withRenderer<T>(use: (render: Render) => Promise<T>): Prom
   const sample = await readFile(join(masugrid, "examples/spec.md"), "utf8");
   const browser = await (await puppeteer()).launch({ args: noSandbox ? ["--no-sandbox"] : [] });
   try {
-    return await use(async (yaml, theme, wanted) => {
+    return await use(async (yaml, theme, wanted, template) => {
       const dir = await mkdtemp(join(work, "theme-"));
       const file = join(dir, "theme.yaml"), warnings: string[] = [];
       await writeFile(file, yaml);
+      if (template) await writeFile(join(dir, TEMPLATE), template);
       await writeFile(join(dir, "a.xlsx"), await convertFile(fillRevisions(sample, theme), {
         baseDir: join(masugrid, "examples"), theme: file, browser: { noSandbox }, onWarning: (m: string) => { warnings.push(m); },
       }));
@@ -48,7 +50,8 @@ export async function withRenderer<T>(use: (render: Render) => Promise<T>): Prom
       }));
       const page = await browser.newPage();
       await page.setViewport({ width: 2000, height: 2000 });
-      const direction = theme.page.orientation === "landscape" ? "column" : "row";
+      const wide = (data: Uint8Array) => Buffer.from(data).readUInt32BE(16) > Buffer.from(data).readUInt32BE(20);
+      const direction = wide(await readFile(join(dir, files[pages[1] - 1]!))) ? "column" : "row";
       await page.setContent(`<style>body{margin:0}main{display:inline-flex;flex-direction:${direction};gap:16px;padding:16px;background:#c3ced7}img{display:block}</style><main>${images.join("")}</main>`);
       const png = await (await page.$("main"))!.screenshot();
       await page.close();

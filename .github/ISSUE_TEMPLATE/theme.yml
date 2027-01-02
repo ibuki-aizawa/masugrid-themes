@@ -1,15 +1,15 @@
 # 投稿のページ(site/submit.ts)が、id を使って欄を埋める。自動の検査(src/submission.ts)は、label を目印に読む。
 # id や label を変えるときは、src/submission.ts もそろえる。テストが食い違いを見つける。
 name: テーマを投稿する
-description: 自分で作ったテーマ(YAML)を、ギャラリーに載せる
+description: 自分で作ったテーマを、ギャラリーに載せる
 title: "テーマの投稿: "
 body:
   - type: markdown
     attributes:
       value: |
-        [投稿のページ](https://ibuki-aizawa.github.io/masugrid-themes/submit.html)で YAML を選ぶと、検査とプレビューの確認をしてから、この欄を埋めて開けます。
+        [投稿のページ](https://ibuki-aizawa.github.io/masugrid-themes/submit.html)でテーマを選ぶと、検査とプレビューの確認をしてから、この欄を埋めて開けます。Excel テンプレート付きのテーマは、そのページでダウンロードした zip を、下の zip の欄にドロップしてください。
 
-        **送った内容は、載る前から誰でも見られます。** 会社の名前、お客様の名前、個人情報が入っていないか、もう一度確かめてください。
+        **送った内容は、載る前から誰でも見られます。** 会社の名前、お客様の名前、個人情報が入っていないか、もう一度確かめてください。添えた zip も、そのまま公開の場所に残ります。
   - type: input
     id: theme_id
     attributes:
@@ -46,10 +46,18 @@ body:
     id: yaml
     attributes:
       label: テーマの YAML
-      description: theme.yaml の中身をそのまま貼り付けます。20 KB まで。Excel の雛形(excelTemplate)は使えません
+      description: theme.yaml の中身をそのまま貼り付けます。20 KB まで。zip を添えるときは、空のままにします
       render: yaml
     validations:
-      required: true
+      required: false
+  - type: upload
+    id: package
+    attributes:
+      label: Excel テンプレート付きのテーマ（zip）
+      description: YAML だけのテーマでは、空のままにします。theme.yaml と template.xlsx を入れた zip を1つ。2 MB まで。マクロ、外部への参照、埋め込んだファイルは使えません。公開するのは、使うものだけで作り直した Excel です
+    validations:
+      required: false
+      accept: ".zip"
   - type: checkboxes
     id: consent
     attributes:
@@ -60,4 +68,6 @@ body:
         - label: このテーマを [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.ja) で公開します。誰でも、断りも作者の表示もなしに、仕事でも自由に使って直せるようになります
           required: true
         - label: 会社の名前、お客様の名前、個人情報は入っていません
+          required: true
+        - label: Excel テンプレートは、お客様や会社の様式を元にしていません（付けないときもチェックしてください）
           required: true

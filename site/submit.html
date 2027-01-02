@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>テーマを投稿する - Masugrid</title>
-<meta name="description" content="自分で作った Masugrid のテーマ(YAML)を、プレビューで確かめてからギャラリーに投稿するページです。">
+<meta name="description" content="自分で作った Masugrid のテーマを、プレビューで確かめてからギャラリーに投稿するページです。">
 <link rel="canonical" href="https://ibuki-aizawa.github.io/masugrid-themes/submit.html">
 <!-- リンクを貼ったときに出る題名、説明、画像。画像の元は og.html -->
 <meta property="og:type" content="website">
@@ -15,7 +15,7 @@
 <meta property="og:locale" content="ja_JP">
 <meta property="og:url" content="https://ibuki-aizawa.github.io/masugrid-themes/submit.html">
 <meta property="og:title" content="テーマを投稿する - Masugrid">
-<meta property="og:description" content="自分で作った Masugrid のテーマ(YAML)を、プレビューで確かめてからギャラリーに投稿するページです。">
+<meta property="og:description" content="自分で作った Masugrid のテーマを、プレビューで確かめてからギャラリーに投稿するページです。">
 <meta property="og:image" content="https://ibuki-aizawa.github.io/masugrid-themes/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -54,22 +54,29 @@
 
   <form class="wrap submit" id="form" novalidate>
     <section class="step" aria-labelledby="step-1">
-      <h2 id="step-1"><b>1</b>YAML を選ぶ</h2>
+      <h2 id="step-1"><b>1</b>テーマを選ぶ</h2>
       <div class="step-body try">
         <div class="input" id="drop">
           <div class="open-row">
             <button class="button" type="button" id="open">ファイルを開く</button>
-            <span class="hint">ここにファイルをドロップするか、下の欄に貼り付けることもできます。</span>
-            <input type="file" id="picker" accept=".yaml,.yml" hidden>
+            <span class="hint">YAML のファイルか、Excel テンプレート付きの zip。ここにドロップするか、下の欄に YAML を貼り付けることもできます。</span>
+            <input type="file" id="picker" accept=".yaml,.yml,.zip" hidden>
           </div>
           <p class="hint from-studio">YAML がなくても、<a href="../masugrid-studio/">Masugrid Studio</a> で画面から作れます。「エクスポート」の画面から、作ったテーマを持ってここへ進めます。</p>
           <p class="message" id="yaml-message" role="status"></p>
           <label class="sr" for="yaml">テーマの YAML</label>
           <textarea id="yaml" class="code-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="yaml-message" placeholder="name: Soft Green&#10;extends: standard&#10;text: { color: 203020 }"></textarea>
+          <div class="book" id="book" hidden>
+            <p class="book-name">Excel テンプレート</p>
+            <p class="hint">公開するのは、使うものだけで作り直した Excel です。中身を確かめてください。</p>
+            <details id="book-removed" open><summary></summary><ul></ul></details>
+            <details id="book-texts"><summary></summary><ul></ul></details>
+            <details id="book-images"><summary></summary><ul></ul></details>
+          </div>
         </div>
         <div class="output">
           <div class="tabs" id="tabs" role="tablist" aria-label="サンプルのシート" hidden></div>
-          <div class="stage" id="stage" role="tabpanel" tabindex="0" aria-label="サンプル"><p class="hint">YAML を選ぶと、サンプルの仕様書に適用したプレビューがここに出ます。</p></div>
+          <div class="stage" id="stage" role="tabpanel" tabindex="0" aria-label="サンプル"><p class="hint">テーマを選ぶと、サンプルの仕様書に適用したプレビューがここに出ます。</p></div>
         </div>
       </div>
     </section>
@@ -88,13 +95,14 @@
       <h2 id="step-3"><b>3</b>GitHub で送る</h2>
       <div class="step-body">
         <ul class="notes-list">
-          <li>送った内容は、載る前から誰でも見られます。会社の名前、お客様の名前、個人情報が YAML に入っていないか確かめてください。</li>
+          <li>送った内容は、載る前から誰でも見られます。会社の名前、お客様の名前、個人情報が YAML や Excel テンプレートに入っていないか確かめてください。</li>
+          <li>お客様や会社の様式を元にした Excel テンプレートは、送らないでください。</li>
           <li>テーマは <a href="themes/LICENSE.txt">CC0 1.0</a> で公開します。誰でも、断りも作者の表示もなしに使って直せます。</li>
           <li>作者の名前には、GitHub のユーザー名が出ます。</li>
         </ul>
         <p class="message is-error" id="form-message" role="alert"></p>
         <div class="buttons"><button class="button primary" id="send">GitHub の投稿フォームを開く</button></div>
-        <p class="hint after" id="after">フォームは埋まった状態で開きます。確認の3つにチェックを入れて送ると、自動で検査し、管理者が目で確かめてから載せます。実用性が低いと判断した場合や、既存のテーマとよく似ている場合は、掲載を見送らせていただくことがあります。</p>
+        <p class="hint after" id="after">フォームは埋まった状態で開きます。確認の4つにチェックを入れて送ると、自動で検査し、管理者が目で確かめてから載せます。実用性が低いと判断した場合や、既存のテーマとよく似ている場合は、掲載を見送らせていただくことがあります。</p>
       </div>
     </section>
   </form>
