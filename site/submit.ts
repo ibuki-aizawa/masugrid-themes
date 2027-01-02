@@ -23,7 +23,7 @@ const yamlMessage = $("yaml-message"), formMessage = $("form-message"), after = 
 const tabs = $("tabs"), stage = $("stage"), send = $<HTMLButtonElement>("send");
 const inputs = { theme_id: $<HTMLInputElement>("theme_id"), summary: $<HTMLInputElement>("summary"), use: $<HTMLInputElement>("use") };
 const guide = stage.firstElementChild!, afterText = after.textContent;
-const book = $("book"), sendText = send.textContent!;
+const book = $("book"), bare = $("bare"), sendText = send.textContent!;
 const checkYaml = createYamlCheck({ builtinThemes, resolveTheme, parseYaml });
 const checkTemplate = createTemplateCheck({ readTemplate, writeXlsx, unzipSync });
 const fold = (v: string) => v.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
@@ -153,6 +153,7 @@ async function open(file: File | undefined): Promise<void> {
       yaml.value = pack.yaml;
     } catch (e) { say(yamlMessage, (e as Error).message, true); return; }
     yaml.scrollTop = 0;
+    bare.hidden = true;
     return update();
   }
   if (!/\.ya?ml$/i.test(file.name)) { say(yamlMessage, `${file.name} は使えません。拡張子が .yaml、.yml、.zip のファイルを選んでください。${/\.xl\w+$/i.test(file.name) ? "Excel テンプレートは、theme.yaml と一緒に zip にしてください。" : ""}`, true); return; }
@@ -160,6 +161,7 @@ async function open(file: File | undefined): Promise<void> {
   try { yaml.value = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()); }
   catch { say(yamlMessage, "テキストを読めません。UTF-8 で保存し直してください。", true); return; }
   original = undefined;
+  bare.hidden = true;
   yaml.scrollTop = 0;
   await update();
 }
@@ -220,11 +222,12 @@ $<HTMLFormElement>("form").onsubmit = async (e) => {
   window.open(url, "_blank", "noopener");
 };
 /** Masugrid Studio から、住所の # の後ろに付けて渡されたテーマ。サーバーには送られない。受け取ったら住所から消す */
-const [, handed, handedBook] = /^#theme=([^&]+)(?:&template=([\w-]+))?$/.exec(location.hash) ?? [];
+const [, handed, fromForm, handedBook] = /^#theme=([^&]+)(&bare=form)?(?:&template=([\w-]+))?$/.exec(location.hash) ?? [];
 if (handed) {
   history.replaceState(null, "", location.pathname + location.search);
   try {
     yaml.value = decodeURIComponent(handed);
+    bare.hidden = !fromForm;
     if (handedBook) original = Uint8Array.from(atob(handedBook.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
   }
   catch { say(yamlMessage, "テーマを受け取れませんでした。Masugrid Studio で、もう一度「投稿ページへ進む」を押してください。", true); }
